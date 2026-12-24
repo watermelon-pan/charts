@@ -1,0 +1,391 @@
+---
+sidebar_position: 1002
+---
+
+# Tooltip
+
+## Chart Tooltip
+
+We will use donut chart as an example to show what options are available for tooltip. The tooltip includes **title**, **items** and **footer**.
+
+```jsx live noInline
+const data = sampleData.pie;
+const initialOptions = {};
+
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions, toggleOptions, others }) => {
+    const Buttons = () => (
+      <>
+        <ToggleButton
+          checked={others.sp}
+          onChange={() =>
+            toggleOptions('sp', { tooltip: { showPercentage: true } }, { tooltip: { showPercentage: false } })
+          }
+        >
+          Show Percentage
+        </ToggleButton>
+        <ToggleButton
+          checked={others.su}
+          onChange={() =>
+            toggleOptions('su', { valueUnit: 'mins', tooltip: { showUnit: true } }, { tooltip: { showUnit: false } })
+          }
+        >
+          Show Unit
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ct}
+          onChange={() => toggleOptions('ct', { tooltip: { title: '2024-1' } }, { tooltip: { title: null } })}
+        >
+          Custom Title
+        </ToggleButton>
+        <ToggleButton
+          checked={others.cf}
+          onChange={() =>
+            toggleOptions('cf', { tooltip: { footer: 'This is the footer' } }, { tooltip: { footer: null } })
+          }
+        >
+          Custom Footer
+        </ToggleButton>
+        <ToggleButton
+          checked={others.st}
+          onChange={() => toggleOptions('st', { tooltip: { showTotal: true } }, { tooltip: { showTotal: false } })}
+        >
+          Show Total
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ctl}
+          onChange={() => toggleOptions('ctl', { tooltip: { totalLabel: 'Total' } }, { tooltip: { totalLabel: null } })}
+        >
+          Custom Total Label
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ci}
+          onChange={() =>
+            toggleOptions('ci', { tooltip: { combineItems: true } }, { tooltip: { combineItems: false } })
+          }
+        >
+          Combine Items
+        </ToggleButton>
+        <ToggleButton
+          checked={others.unt}
+          onChange={() => toggleOptions('unt', { tooltip: { useNative: true } }, { tooltip: { useNative: false } })}
+        >
+          Use Native Tooltip
+        </ToggleButton>
+        <ToggleButton
+          checked={others.lt}
+          onChange={() =>
+            toggleOptions(
+              'lt',
+              {
+                legend: {
+                  tooltip: {
+                    title: 'Custom title',
+                    body: 'Custom body',
+                    footer: 'Custom footer',
+                    minWidth: '150px',
+                  },
+                },
+              },
+              { legend: { tooltip: null } },
+            )
+          }
+        >
+          Use Legend Tooltip
+        </ToggleButton>
+      </>
+    );
+
+    return (
+      <WithActions buttons={<Buttons />} position="right">
+        <md-chart
+          key={key}
+          style={{ width: '300px' }}
+          type="donut"
+          data={JSON.stringify(data)}
+          options={JSON.stringify(options)}
+        ></md-chart>
+      </WithActions>
+    );
+  });
+
+render(<Example />);
+```
+
+```jsx live noInline
+const data = sampleData.xyDate;
+const initialOptions = {};
+
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions, toggleOptions, others }) => {
+    const Buttons = () => (
+      <>
+        <ToggleButton
+          checked={others.sp}
+          onChange={() =>
+            toggleOptions('sp', { tooltip: { showPercentage: true } }, { tooltip: { showPercentage: false } })
+          }
+        >
+          Show Percentage
+        </ToggleButton>
+        <ToggleButton
+          checked={others.su}
+          onChange={() =>
+            toggleOptions('su', { valueUnit: 'mins', tooltip: { showUnit: true } }, { tooltip: { showUnit: false } })
+          }
+        >
+          Show Unit
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ct}
+          onChange={() => toggleOptions('ct', { tooltip: { title: '2024-1' } }, { tooltip: { title: null } })}
+        >
+          Custom Title
+        </ToggleButton>
+        <ToggleButton
+          checked={others.cf}
+          onChange={() =>
+            toggleOptions('cf', { tooltip: { footer: 'This is the footer' } }, { tooltip: { footer: null } })
+          }
+        >
+          Custom Footer
+        </ToggleButton>
+        <ToggleButton
+          checked={others.st}
+          onChange={() => toggleOptions('st', { tooltip: { showTotal: true } }, { tooltip: { showTotal: false } })}
+        >
+          Show Total
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ctl}
+          onChange={() => toggleOptions('ctl', { tooltip: { totalLabel: 'Total' } }, { tooltip: { totalLabel: null } })}
+        >
+          Custom Total Label
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ci}
+          onChange={() =>
+            toggleOptions('ci', { tooltip: { combineItems: true } }, { tooltip: { combineItems: false } })
+          }
+        >
+          Combine Items
+        </ToggleButton>
+        <ToggleButton
+          checked={others.unt}
+          onChange={() => toggleOptions('unt', { tooltip: { useNative: true } }, { tooltip: { useNative: false } })}
+        >
+          Use Native Tooltip
+        </ToggleButton>
+        <ToggleButton
+          checked={others.lt}
+          onChange={() =>
+            toggleOptions(
+              'lt',
+              {
+                legend: {
+                  tooltip: {
+                    title: 'Custom title',
+                    body: 'Custom body',
+                    footer: 'Custom footer',
+                    minWidth: '150px',
+                  },
+                },
+              },
+              { legend: { tooltip: null } },
+            )
+          }
+        >
+          Use Legend Tooltip
+        </ToggleButton>
+      </>
+    );
+
+    return (
+      <WithActions buttons={<Buttons />} position="right">
+        <md-chart key={key} type="column" data={JSON.stringify(data)} options={JSON.stringify(options)}></md-chart>
+      </WithActions>
+    );
+  });
+
+render(<Example />);
+```
+
+```jsx live noInline
+const data = sampleData.xyOneSeries;
+const initialOptions = {};
+
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions, toggleOptions, others }) => {
+    const Buttons = () => (
+      <>
+        <ToggleButton
+          checked={others.sp}
+          onChange={() =>
+            toggleOptions('sp', { tooltip: { showPercentage: true } }, { tooltip: { showPercentage: false } })
+          }
+        >
+          Show Percentage
+        </ToggleButton>
+        <ToggleButton
+          checked={others.su}
+          onChange={() =>
+            toggleOptions('su', { valueUnit: 'mins', tooltip: { showUnit: true } }, { tooltip: { showUnit: false } })
+          }
+        >
+          Show Unit
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ct}
+          onChange={() => toggleOptions('ct', { tooltip: { title: '2024-1' } }, { tooltip: { title: null } })}
+        >
+          Custom Title
+        </ToggleButton>
+        <ToggleButton
+          checked={others.cf}
+          onChange={() =>
+            toggleOptions('cf', { tooltip: { footer: 'This is the footer' } }, { tooltip: { footer: null } })
+          }
+        >
+          Custom Footer
+        </ToggleButton>
+        <ToggleButton
+          checked={others.st}
+          onChange={() => toggleOptions('st', { tooltip: { showTotal: true } }, { tooltip: { showTotal: false } })}
+        >
+          Show Total
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ctl}
+          onChange={() => toggleOptions('ctl', { tooltip: { totalLabel: 'Total' } }, { tooltip: { totalLabel: null } })}
+        >
+          Custom Total Label
+        </ToggleButton>
+        <ToggleButton
+          checked={others.ci}
+          onChange={() =>
+            toggleOptions('ci', { tooltip: { combineItems: true } }, { tooltip: { combineItems: false } })
+          }
+        >
+          Combine Items
+        </ToggleButton>
+        <ToggleButton
+          checked={others.unt}
+          onChange={() => toggleOptions('unt', { tooltip: { useNative: true } }, { tooltip: { useNative: false } })}
+        >
+          Use Native Tooltip
+        </ToggleButton>
+        <ToggleButton
+          checked={others.lt}
+          onChange={() =>
+            toggleOptions(
+              'lt',
+              {
+                legend: {
+                  tooltip: {
+                    title: 'Custom title',
+                    body: 'Custom body',
+                    footer: 'Custom footer',
+                    minWidth: '150px',
+                  },
+                },
+              },
+              { legend: { tooltip: null } },
+            )
+          }
+        >
+          Use Legend Tooltip
+        </ToggleButton>
+        <ToggleButton
+          checked={others.clt}
+          onChange={() =>
+            toggleOptions(
+              'clt',
+              {
+                categoryAxis: {
+                  labelTooltip: {
+                    title: 'Custom title',
+                    body: 'Custom body',
+                    footer: 'Custom footer',
+                  },
+                },
+              },
+              {
+                categoryAxis: {
+                  labelTooltip: null,
+                },
+              },
+            )
+          }
+        >
+          Use Label Tooltip
+        </ToggleButton>
+      </>
+    );
+
+    return (
+      <WithActions buttons={<Buttons />} position="right">
+        <md-chart key={key} type="bar" data={JSON.stringify(data)} options={JSON.stringify(options)}></md-chart>
+      </WithActions>
+    );
+  });
+
+render(<Example />);
+```
+
+### Options
+
+| Name            | <div style={{width: '240px'}}>Type</div>                                | Default            | Description                                                                                                                          |
+| :-------------- | :---------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| fontSize        | `string`                                                                | `'13px'`           | Global font size for tooltip.                                                                                                        |
+| textColor       | `string`                                                                | `'#efefef'`        | The text color of tooltip.                                                                                                           |
+| backgroundColor | `string`                                                                | `'#000000e6'`      | The background color of tooltip.                                                                                                     |
+| padding         | `string`                                                                | `'0.5rem 0.75rem'` | The padding style of tooltip.                                                                                                        |
+| borderRadius    | `string`                                                                | `'4px'`            | Border radius of tooltip.                                                                                                            |
+| maxWidth        | `string`                                                                |                    | The max width of tooltip.                                                                                                            |
+| showPercentage  | `boolean`                                                               |                    | Show the percentage in the tooltip. For **Pie/Donut** charts, the default value is `true`, otherwise false.                          |
+| showUnit        | `boolean`                                                               |                    | If you have given the value of chart options **valueUnit** and want to show it on the tooltip.                                       |
+| showTotal       | `boolean`                                                               | `false`            | `true` will show the total of all items in tooltip. If there is only one item, total is hidden.                                      |
+| totalLabel      | `string`                                                                |                    | Customized total text.                                                                                                               |
+| title           | `string`<br />`string[]`<br /><code>() => string &#124; string[]</code> |                    | Set the title of tooltip.                                                                                                            |
+| formatTitle     | <code>(title: string) => string</code>                                  |                    | Overwrite the existing title if you want to change current title.                                                                    |
+| footer          | `string`<br />`string[]`<br /><code>() => string &#124; string[]</code> |                    | Set the footer of tooltip.                                                                                                           |
+| combineItems    | `boolean`                                                               |                    | `true` will show all items in tooltip. For XY-based charts, combine items into the tooltip when the categoryAxis is stacked.         |
+| disabled        | `boolean`                                                               | `false`            | `true` will disabled the tooltip for XY-based charts.                                                                                |
+| customHtml      | <code>(context: TooltipContext) => string</code>                        |                    | Custom HTML tooltips allow you to hook into the tooltip rendering process so that you can render the tooltip in your own custom way. |
+| hideValue       | `boolean`                                                               | `false`            | If true, hide the value for each item in the tooltip.                                                                                |
+
+### Styles
+
+The following example will show you the tooltip html code.
+
+```html
+<div id="md-tooltip">
+  <div class="md-tooltip-title">Title</div>
+  <div class="md-tooltip-item">
+    <span class="md-tooltip-icon" style="background-color: #ff0000"></span>
+    <span class="md-tooltip-label">Label1</span>
+    <span class="md-tooltip-values">
+      <span>2,452</span>
+    </span>
+  </div>
+  <div class="md-tooltip-item active">
+    <span class="md-tooltip-icon" style="background-color: #00ff00"></span>
+    <span class="md-tooltip-label">Label2</span>
+    <span class="md-tooltip-values">
+      <span>23,452</span>
+    </span>
+  </div>
+  <div class="md-tooltip-footer">Footer</div>
+</div>
+```
+
+You can define your styles in css file as below:
+
+```css
+#md-tooltip {
+  line-height: 1.5rem;
+}
+#md-tooltip .md-tooltip-item.active {
+  font-weight: bold;
+}
+```

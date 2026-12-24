@@ -1,0 +1,248 @@
+---
+sidebar_position: 112
+---
+
+# Progress Chart
+
+Progress chart visualizes progress, completion status, or performance metrics. It supports two variants:
+
+- **Linear** (`variant: 'linear'`, default) — horizontal bars
+- **Radial** (`variant: 'radial'`) — concentric rings
+
+## Linear
+
+Linear progress is the default variant. It displays data as horizontal bars where the length of each bar represents the percentage of completion or progress value, making it easy to compare progress across multiple items at a glance.
+
+```jsx live noInline
+const data = {
+  'Project Planning': 45,
+  'Design Phase': 80,
+  Development: 0,
+  Testing: 60,
+  Documentation: 30,
+  Deployment: 15,
+};
+
+const initialOptions = {};
+
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const chartRef = useRef();
+
+    useEffect(() => {
+      if (chartRef.current) {
+        chartRef.current.options = initialOptions;
+        chartRef.current.data = data;
+      }
+    }, []);
+
+    return <md-chart key={key} type="progress" ref={chartRef}></md-chart>;
+  });
+
+render(<Example />);
+```
+
+### Show values with max
+
+```jsx live noInline
+const data = [
+  {
+    label: 'Download Progress',
+    value: 45,
+    max: 102,
+  },
+  {
+    label: 'Task A',
+    value: 80,
+    max: 202,
+  },
+  {
+    label: 'Task B',
+    value: 60,
+    max: 202,
+  },
+  {
+    label: 'Upload Progress',
+    value: 30,
+    max: 52,
+  },
+];
+const initialOptions = {
+  hideLabel: false,
+  hideValue: false,
+  tooltip: { allowHover: true, appendToBody: true, position: 'right', trigger: 'axis' },
+  customValue: (data) => {
+    return 'Current progress: ' + data.value + '%';
+  },
+  onSegmentClick: (event) => {
+    console.log('event', event);
+  },
+  colors: ['rgba(255, 26, 104, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)'],
+  backgroundColors: 'rgba(216, 216, 216, 0.33)',
+};
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const chartRef = useRef();
+
+    useEffect(() => {
+      if (chartRef.current) {
+        chartRef.current.options = initialOptions;
+        chartRef.current.data = data;
+      }
+    }, []);
+
+    return <md-chart key={key} type="progress" ref={chartRef}></md-chart>;
+  });
+
+render(<Example />);
+```
+
+## Radial
+
+Radial progress chart renders each progress item as a concentric ring. Use `variant: 'radial'` to enable.
+
+```jsx live noInline
+const data = {
+  Testing: 60,
+  Documentation: 30,
+  Deployment: 15,
+};
+
+const initialOptions = {
+  variant: 'radial',
+  hideLabel: true,
+};
+
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const chartRef = useRef();
+
+    useEffect(() => {
+      if (chartRef.current) {
+        chartRef.current.options = initialOptions;
+        chartRef.current.data = data;
+      }
+    }, []);
+
+    return <md-chart key={key} type="progress" ref={chartRef} style={{ width: '320px', height: '320px' }}></md-chart>;
+  });
+
+render(<Example />);
+```
+
+### Radial with custom colors
+
+```jsx live noInline
+const data = [
+  {
+    label: 'Planning',
+    value: 72,
+    max: 100,
+  },
+  {
+    label: 'Implementation',
+    value: 58,
+    max: 100,
+  },
+  {
+    label: 'Testing',
+    value: 35,
+    max: 100,
+  },
+];
+
+const initialOptions = {
+  variant: 'radial',
+  innerRadius: '30%',
+  startAngle: 0,
+  endAngle: 180,
+  maxSpacing: 5,
+  thickness: 20,
+  tooltip: {
+    allowHover: true,
+  },
+  onSegmentClick: (event) => {
+    console.log('event', event);
+  },
+  colors: ['rgba(255, 26, 104, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)'],
+  backgroundColors: 'rgba(216, 216, 216, 0.33)',
+};
+
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const chartRef = useRef();
+
+    useEffect(() => {
+      if (chartRef.current) {
+        chartRef.current.options = initialOptions;
+        chartRef.current.data = data;
+      }
+    }, []);
+
+    return <md-chart key={key} type="progress" ref={chartRef} style={{ width: '320px', height: '320px' }}></md-chart>;
+  });
+
+render(<Example />);
+```
+
+## Type
+
+`type = 'progress'`
+
+## Data
+
+Supports data formats:
+
+| Mode   | Type                                             | Example                                                                                  |
+| ------ | ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Object | `Record<string, number>`                         | `{'Project Planning': 45, 'Design Phase': 80, 'Development': 90}`                        |
+| Array  | `{label: string; value: number; max?: number}[]` | `[{label: 'Project Planning', value: 45, max: 100}, {label: 'Design Phase', value: 80}]` |
+
+## Options
+
+| Name                    | Type                                                                   | Default                      | Description                                                  |
+| ----------------------- | ---------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------ |
+| `variant`               | `'linear' \| 'radial'`                                                 | `'linear'`                   | Rendering mode for progress chart                            |
+| `borderRadius`          | `number`                                                               |                              | Border radius of progress bars (linear) / ring ends (radial) |
+| `barThickness`          | `number`                                                               | `16`                         | Bar thickness (linear) or ring thickness (radial)            |
+| `maxSpacing`            | `number`                                                               | `16`                         | Bar spacing in linear variant; ring gap in radial variant    |
+| `hideLabel`             | `boolean`                                                              | `false`                      | Whether to hide the category labels (left side labels)       |
+| `hideValue`             | `boolean`                                                              | `false`                      | Whether to hide the progress values (right side values)      |
+| `backgroundColors`      | `string \| string[]`                                                   |                              | Background color configuration for progress bars             |
+| `customValue`           | `(item: ProgressChartDataViewItem) => string`                          |                              | Custom callback function to format the displayed values      |
+| `innerRadius`           | `string \| number`                                                     | `'40%'`                      | Radial inner radius (radial variant only)                    |
+| `excludedKeyboardCodes` | `string[]`                                                             | `['ArrowLeft','ArrowRight']` | Keyboard codes excluded from a11y navigation                 |
+| `padding`               | `number \| { top: number;right: number;bottom: number;left: number; }` |                              | Chart layout padding                                         |
+
+### Linear vs Radial
+
+- Use `variant: 'linear'` for horizontal bars.
+- Use `variant: 'radial'` for concentric rings.
+- `hideLabel` / `hideValue` are primarily meaningful for linear variant.
+- `innerRadius` is only used by radial variant.
+
+### Background Color Options
+
+The `backgroundColors` property supports multiple formats:
+
+```typescript
+// Single color for all bars
+backgroundColors: 'rgba(0, 0, 0, 0.1)';
+
+// Array of colors (applied in order)
+backgroundColors: ['#ff0000', '#00ff00', '#0000ff'];
+```
+
+### Custom Value Callback
+
+The `customValue` callback receives a `ProgressChartDataViewItem` object:
+
+```typescript
+const options = {
+  customValue: (item) => {
+    // For Record<string, number> data: item has label, value (no max)
+    // For ProgressChartDataViewItem[] data: item has label, value, optional max
+    return item.max ? `${item.value}/${item.max}` : `${item.value}%`;
+  },
+};
+```

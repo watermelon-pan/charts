@@ -1,0 +1,219 @@
+---
+sidebar_position: 110
+---
+
+# Participants Map
+
+```jsx live noInline
+const destinations = [
+  // Beijing to USA
+  {
+    from: {
+      label: 'Beijing',
+      latitude: 35,
+      longitude: 104,
+      tooltipHtml: 'Beijing, China',
+      shapeOptions: {
+        icon: { src: '/img/cloud.svg', width: 32, height: 32 },
+        text: 'Beijing',
+        font: { color: 'blue', size: 12 },
+      },
+    },
+    to: {
+      label: 'USA',
+      latitude: 39,
+      longitude: -98,
+      tooltipHtml: 'Washington, USA',
+      shapeOptions: {
+        icon: { src: 'circle', width: 20, height: 20 },
+        backgroundColor: 'blue',
+        text: 'USA',
+        font: { color: 'white', size: 12 },
+      },
+    },
+    style: {
+      color: 'red',
+      lineWidth: 2,
+      dash: [5, 5],
+    },
+  },
+  // Beijing to Japan
+  {
+    from: {
+      label: 'Beijing',
+      latitude: 35,
+      longitude: 104,
+      tooltipHtml: 'Beijing, China',
+      shapeOptions: {
+        icon: { src: '/img/cloud.svg', width: 32, height: 32 },
+        text: 'Beijing',
+        font: { color: 'blue', size: 12 },
+      },
+    },
+    to: {
+      label: 'Japan',
+      latitude: 35.6895,
+      longitude: 139.6917,
+      tooltipHtml: 'Tokyo, Japan',
+      shapeOptions: {
+        icon: { src: 'circle', width: 20, height: 20 },
+        backgroundColor: 'green',
+        text: 'JP',
+        font: { color: 'white', size: 12 },
+      },
+    },
+    style: {
+      color: 'blue',
+      lineWidth: 2,
+      dash: [5, 5],
+    },
+  },
+  // Beijing to UK
+  {
+    from: {
+      label: 'Beijing',
+      latitude: 35,
+      longitude: 104,
+      tooltipHtml: 'Beijing, China',
+      shapeOptions: {
+        icon: { src: '/img/cloud.svg', width: 32, height: 32 },
+        text: 'Beijing',
+        font: { color: 'blue', size: 12 },
+      },
+    },
+    to: {
+      label: 'UK',
+      latitude: 51.5074,
+      longitude: -0.1278,
+      tooltipHtml: 'London, UK',
+      shapeOptions: {
+        icon: { src: 'square', width: 20, height: 20 },
+        backgroundColor: 'green',
+        text: 'UK',
+        font: { color: 'white', size: 12 },
+      },
+    },
+    style: {
+      color: 'red',
+      lineWidth: 2,
+      dash: [5, 5],
+    },
+  },
+  // Singapore to India
+  {
+    from: {
+      label: 'Singapore',
+      latitude: 1.3521,
+      longitude: 103.8198,
+      tooltipHtml: 'Singapore',
+      shapeOptions: {
+        icon: { src: '/img/cloud.svg', width: 20, height: 20 },
+      },
+    },
+    to: {
+      label: 'India',
+      latitude: 28.6139,
+      longitude: 77.209,
+      tooltipHtml: 'New Delhi, India',
+      shapeOptions: {
+        icon: { src: 'circle', width: 18, height: 18 },
+        backgroundColor: 'purple',
+        text: 'IN',
+        font: { color: 'white', size: 12 },
+      },
+    },
+    style: {
+      color: 'blue',
+      lineWidth: 2,
+    },
+  },
+  // Singapore to Australia
+  {
+    from: {
+      label: 'Singapore',
+      latitude: 1.3521,
+      longitude: 103.8198,
+      tooltipHtml: 'Singapore',
+      shapeOptions: {
+        icon: { src: '/img/cloud.svg', width: 20, height: 20 },
+      },
+    },
+    to: {
+      label: 'Australia',
+      latitude: -35.2809,
+      longitude: 149.13,
+      tooltipHtml: 'Canberra, Australia',
+      shapeOptions: {
+        icon: {
+          src: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48">
+              <path d="M12 21s-7-4.5-9-7.5S3 6.5 7.5 5 12 8 12 8s3-3 4.5-3.5S21 5.5 21 11.5 12 21 12 21z" fill="red"/>
+             </svg>`,
+          width: 32,
+          height: 32,
+        },
+        text: 'AUS',
+        font: { color: 'white', size: 12 },
+      },
+    },
+    style: {
+      color: 'orange',
+      lineWidth: 2,
+    },
+  },
+];
+
+const initialOptions = {
+  style: 'choropleth',
+  projectionType: 'equalEarth',
+  backgroundColor: { outline: '#d5d5d5', hover: '#ff0' },
+  legend: { display: false },
+  tooltip: {
+    customHtml: (data) => {
+      return data.items[0].category ? `<div> ${data.items[0].category} </div>` : '';
+    },
+  },
+  enableScale: false,
+  routeOption: {
+    displayMode: 'always',
+  },
+};
+
+const Example = () => {
+  const [geoData, setGeoData] = React.useState({});
+  const chartRef = React.useRef();
+  const baseUrl = useBaseUrl();
+
+  React.useEffect(() => {
+    let isMounted = true;
+    async function fetchGeoData() {
+      try {
+        const response = await fetch(`${baseUrl}geo-data/world.geo.json`);
+        const geoJSON = await response.json();
+
+        initialOptions.geoData = geoJSON.features;
+        const formattedGeoData = {
+          routes: destinations,
+        };
+
+        if (isMounted) setGeoData(formattedGeoData);
+      } catch (error) {
+        console.error('Failed to fetch geo data:', error);
+      }
+    }
+
+    fetchGeoData();
+
+    if (chartRef.current) {
+      chartRef.current.options = initialOptions;
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  return <md-chart type="map" data={JSON.stringify(geoData)} ref={chartRef} />;
+};
+
+render(<Example />);
+```

@@ -1,0 +1,96 @@
+/**
+ * Enum for built-in color set names.
+ */
+export enum ColorSetName {
+  Default = 'default',
+  Material = 'material',
+  Dark = 'dark',
+  Blue = 'blue',
+}
+
+/**
+ * Map of color set names to their color arrays.
+ */
+export const colorSets = new Map<ColorSetName | string, string[]>([
+  [
+    ColorSetName.Default,
+    [
+      '#3366CC',
+      '#DC3912',
+      '#FF9900',
+      '#109618',
+      '#990099',
+      '#3B3EAC',
+      '#0099C6',
+      '#DD4477',
+      '#66AA00',
+      '#B82E2E',
+      '#316395',
+      '#994499',
+      '#22AA99',
+      '#AAAA11',
+      '#6633CC',
+      '#E67300',
+      '#8B0707',
+      '#329262',
+      '#5574A6',
+      '#3B3EAC',
+    ],
+  ],
+  [
+    ColorSetName.Material,
+    [
+      '#F44336',
+      '#E91E63',
+      '#9C27B0',
+      '#673AB7',
+      '#3F51B5',
+      '#2196F3',
+      '#03A9F4',
+      '#00BCD4',
+      '#4CAF50',
+      '#8BC34A',
+      '#CDDC39',
+      '#FFEB3B',
+      '#FFC107',
+      '#FF9800',
+      '#FF5722',
+      '#795548',
+      '#9E9E9E',
+      '#607D8B',
+      '#148579',
+      '#0A414D',
+    ],
+  ],
+  [
+    ColorSetName.Dark,
+    [
+      '#19D0CD',
+      '#DE196B',
+      '#FC5F5C',
+      '#FFD771',
+      '#DA00FF',
+      '#9001CB',
+      '#D4BBFF',
+      '#72CCFF',
+      '#2E96FF',
+      '#3B48E0',
+      '#0059B2',
+      '#2E96FF',
+      '#FFC24C',
+      '#F38200',
+      '#2ABFDE',
+      '#1F94AD',
+      '#BD2C38',
+      '#FF3143',
+      '#FF8282',
+      '#FFF1F1',
+    ],
+  ],
+  [ColorSetName.Blue, ['#BFE3FF', '#8BC1F7', '#64B4FA', '#3492EB', '#1170CF', '#0353A8', '#0353A8', '#063A75']],
+]);
+
+/**
+ * The default color set name.
+ */
+export const defaultColorSet = ColorSetName.Default;

@@ -1,0 +1,61 @@
+{
+  "name": "my-docs-site",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "docusaurus": "docusaurus",
+    "start": "TYPEDOC_WATCH=true docusaurus start",
+    "build": "docusaurus build --config ./docusaurus-prod.config.js",
+    "swizzle": "docusaurus swizzle",
+    "deploy": "docusaurus deploy",
+    "clear": "docusaurus clear",
+    "check": "docusaurus-mdx-checker",
+    "serve": "TYPEDOC_WATCH=true docusaurus serve",
+    "write-translations": "docusaurus write-translations",
+    "write-heading-ids": "docusaurus write-heading-ids"
+  },
+  "dependencies": {
+    "@bndynet/ichat": "^2.1.1",
+    "@codesandbox/sandpack-react": "^2.20.0",
+    "@docusaurus/core": "^3.10.0",
+    "@docusaurus/preset-classic": "^3.10.0",
+    "@docusaurus/theme-live-codeblock": "^3.10.0",
+    "@docusaurus/theme-mermaid": "^3.10.0",
+    "@easyops-cn/docusaurus-search-local": "^0.55.1",
+    "@mdx-js/react": "^3.1.0",
+    "clsx": "^2.1.1",
+    "docusaurus-plugin-sass": "^0.2.6",
+    "docusaurus-plugin-search-local": "^2.1.2",
+    "docusaurus-plugin-typedoc": "1.0.5",
+    "docusaurus-plugin-zooming": "^1.0.0",
+    "highlight.js": "^11.11.1",
+    "lodash": "^4.17.21",
+    "prism-react-renderer": "^2.4.0",
+    "raw-loader": "^4.0.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sass": "^1.80.4",
+    "typedoc-plugin-markdown": "4.2.9"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "^3.10.0",
+    "@docusaurus/types": "^3.10.0",
+    "docusaurus-mdx-checker": "^3.0.0",
+    "webpack-bundle-analyzer": "^4.10.2"
+  },
+  "browserslist": {
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "engines": {
+    "node": ">=18.0"
+  }
+}

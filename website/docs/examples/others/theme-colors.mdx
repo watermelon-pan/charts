@@ -1,0 +1,71 @@
+# Theme and Colors
+
+This example demonstrates how to dynamically switch between light and dark themes in your charts. The theme can be changed at runtime by updating the chart's options, allowing users to toggle between themes based on their preferences or system settings.
+
+The example includes a custom toggle switch that changes the theme property of the chart options. When the theme is switched, the chart automatically updates its appearance, including colors, backgrounds, and other theme-specific styling elements.
+
+**Key Features:**
+
+- Toggle between `light` and `dark` themes
+- Automatic chart update when theme changes
+- Synchronization with the document's theme attribute
+
+```example pie
+///data
+{
+  'Brunei Darussalam': 739,
+  Jordan: 763,
+  'Burkina Faso': 604,
+  'Cook Islands': 509,
+  Monaco: 205,
+  Switzerland: 108,
+}
+
+///leftHtml
+<label class="cursor-pointer my-2 flex text-sm">
+  <span class="flex-1">Dark Mode</span>
+  <span class="relative">
+    <input type="checkbox" class="sr-only peer" [checked]="theme === 'dark'" (change)="changeTheme()" />
+    <div
+      class="w-[calc(4rem+0.25rem)] h-5 flex items-center bg-gray-300 rounded-full text-[11px] peer-checked:text-[#007bff] text-gray-600 after:flex after:items-center after:justify-center peer after:content-['OFF'] peer-checked:after:content-['ON'] peer-checked:after:translate-x-full after:absolute after:left-[2px] peer-checked:after:border-white after:bg-white after:border after:border-gray-300 after:rounded-full after:h-4 after:w-8 after:transition-all peer-checked:bg-[#007bff]">
+    </div>
+  </span>
+</label>
+<label class="cursor-pointer my-2 flex text-sm">
+  <span class="flex-1">Custom Colors</span>
+  <span class="relative">
+    <input type="checkbox" class="sr-only peer" [checked]="useCustomColors" (change)="toggleCustomColors()" />
+    <div
+      class="w-[calc(4rem+0.25rem)] h-5 flex items-center bg-gray-300 rounded-full text-[11px] peer-checked:text-[#007bff] text-gray-600 after:flex after:items-center after:justify-center peer after:content-['OFF'] peer-checked:after:content-['ON'] peer-checked:after:translate-x-full after:absolute after:left-[2px] peer-checked:after:border-white after:bg-white after:border after:border-gray-300 after:rounded-full after:h-4 after:w-8 after:transition-all peer-checked:bg-[#007bff]">
+    </div>
+  </span>
+</label>
+
+///component
+changeTheme() {
+  this.theme = this.theme === 'light' ? 'dark' : 'light';
+
+  const isDark = this.theme === 'dark';
+  document.documentElement.setAttribute('theme', this.theme);
+
+  this.options.theme = this.theme;
+  if (this.chartRef && this.chartRef.nativeElement) {
+    this.chartRef.nativeElement.forceUpdate();
+  }
+}
+
+useCustomColors = false;
+customColors = ['#BFE3FF', '#8BC1F7', '#64B4FA', '#3492EB', '#1170CF', '#0353A8', '#0353A8', '#063A75'];
+toggleCustomColors() {
+  this.useCustomColors = !this.useCustomColors;
+  this.options.colors = this.useCustomColors ? this.customColors : undefined;
+  this.chartRef.nativeElement.forceUpdate();
+}
+
+///options
+{
+  colorMapping: {'Jordan': '#DDDDDD'},
+}
+
+///style
+```

@@ -1,0 +1,201 @@
+---
+sidebar_position: 108
+---
+
+# Sparkline Chart
+
+Sparkline charts support a minimal inline representation of data that can be embedded in text or tables.
+
+```jsx live noInline
+const data = sampleData.sparkline;
+const initialOptions = {
+  colors: ['#2f8969'],
+  seriesOptions: {
+    tension: 0.3,
+    type: 'gradient',
+  },
+  tooltip: {
+    customHtml: (tooltip) => {
+      console.log(tooltip);
+      return `<span>` + tooltip.items[0].category + `</span> <span>` + tooltip.items[0].value + `</span>`;
+    },
+  },
+};
+
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const Buttons = () => <></>;
+    const chartRef = useRef();
+
+    useEffect(() => {
+      if (chartRef.current) {
+        chartRef.current.options = initialOptions;
+      }
+    }, []);
+    return (
+      <WithActions buttons={<Buttons />}>
+        <md-chart key={key} ref={chartRef} type="sparkline" data={JSON.stringify(data)}></md-chart>
+      </WithActions>
+    );
+  });
+
+render(<Example />);
+```
+
+Sparkline charts also support column type, which can be used to visualize positive and negative values.
+
+```jsx live noInline
+const data = sampleData.sparkline;
+const initialOptions = {
+  seriesOptions: {
+    type: 'column',
+  },
+  tooltip: {
+    customHtml: (tooltip) => {
+      console.log(tooltip);
+      return `<span>` + tooltip.items[0].category + `</span> <span>` + tooltip.items[0].value + `</span>`;
+    },
+  },
+};
+
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const Buttons = () => <></>;
+    const chartRef = useRef();
+
+    useEffect(() => {
+      if (chartRef.current) {
+        chartRef.current.options = initialOptions;
+      }
+    }, []);
+    return (
+      <WithActions buttons={<Buttons />}>
+        <md-chart key={key} ref={chartRef} type="sparkline" data={JSON.stringify(data)}></md-chart>
+      </WithActions>
+    );
+  });
+
+render(<Example />);
+```
+
+## Type
+
+type = 'sparkline'
+
+## Data
+
+The data supports the following multiple data formats:
+
+| Mode                  | Type                                 | Example                                                             |
+| --------------------- | ------------------------------------ | ------------------------------------------------------------------- |
+| Two-dimensional array | unknown[][]                          | [['Year','Things'],['2004',1000],...]                               |
+| Array                 | `Record<string, string \| number>[]` | `[{"Year":"2004","Things":1000},{"Year":"2005","Things":1170},...]` |
+
+## Options
+
+| Property        | Type                                        | Default     | Description                                        |
+| --------------- | ------------------------------------------- | ----------- | -------------------------------------------------- |
+| `colors`        | `string[]`                                  | `undefined` | Array of colors for the chart series               |
+| `seriesOptions` | [SeriesOptions](#seriesoptions)             | `undefined` | Configuration options for the series               |
+| `categoryAxis`  | [CategoryAxisOptions](#categoryaxisoptions) | `undefined` | Used to create a category-based axis for the chart |
+| `valueAxes`     | [ValueAxisOptions](#valueaxisoptions)[]     | `undefined` | Array of value axis configurations                 |
+| `tooltip`       | [TooltipOptions](#tooltipoptions)           | `undefined` | Tooltip configuration                              |
+| `animation`     | `animation`                                 | `undefined` | Set the animation for the chart                    |
+
+### seriesOptions
+
+| Property    | Type     | Default | Description                                                                                 |
+| ----------- | -------- | ------- | ------------------------------------------------------------------------------------------- |
+| `tension`   | `number` | `0`     | Bezier curve tension (0 means no bezier curve, higher values create more curved lines)      |
+| `type`      | `string` | `line`  | The chart type of the series. Supported values: `line`, `gradient`, `area`, `column`, `bar` |
+| `lineWidth` | `number` | `1`     | The line width (in pixels)                                                                  |
+
+#### Example
+
+```javascript
+const seriesOptions = {
+  tension: 0.3,
+  type: 'gradient',
+  lineWidth: 2,
+};
+```
+
+### CategoryAxisOptions
+
+CategoryAxisOptions extends AxisOptions
+
+| Name            | Type                           | Default | Description                                                                                                                                                 |
+| --------------- | ------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| enableColor     | `boolean`                      | `false` | Set to true, the colors of each category of the series are recycled. Set to false, all categories of each series are one color                              |
+| dataKey         | `string`                       |         | Specifies the category field on the category axis. If not specified, the first field name of the first piece of data in data will be automatically obtained |
+| timeUnit        | `TimeUnit`                     |         | Specifies the time unit on the category axis                                                                                                                |
+| timezone        | `string`                       |         | Specifies the timezone on the category axis                                                                                                                 |
+| labelFormat     | `string`                       |         | Specifies the date format of labels on the category axis. See chartjs-adapter-moment                                                                        |
+| labelWidth      | `number`                       |         | The label width (in pixels)                                                                                                                                 |
+| tooltipFormat   | `string`                       |         | Specifies the format of the tooltip displayed for data points on the category axis                                                                          |
+| maxLabels       | `number`                       |         | The maximum number of ticks displayed                                                                                                                       |
+| labelSelectable | `boolean`                      |         | If true, label supports multiple selections                                                                                                                 |
+| labelTooltip    | [TooltipBaseOptions](#tooltip) |         | Tooltip of labels on the category axis                                                                                                                      |
+| offset          | `boolean`                      |         | If true, label supports ensures that tick marks are centered between grid lines rather than aligned with them                                               |
+| onLabelClick    | `function`                     |         | Returns the currently selected label and all selected labels                                                                                                |
+
+### ValueAxisOptions
+
+ValueAxisOptions extends AxisOptions
+
+| Name         | Type     | Default | Description                                                                 |
+| ------------ | -------- | ------- | --------------------------------------------------------------------------- |
+| min          | `number` |         | User defined minimum value for the scale, overrides minimum value from data |
+| max          | `number` |         | User defined maximum value for the scale, overrides maximum value from data |
+| suggestedMin | `number` |         | Adjustment used when calculating the minimum data value                     |
+| suggestedMax | `number` |         | Adjustment used when calculating the maximum data value                     |
+| unit         | `string` |         | Unit of ValueAxis                                                           |
+
+### TooltipOptions
+
+Options for configuring the tooltip.
+
+| Name       | Type       | Default | Description                              |
+| ---------- | ---------- | ------- | ---------------------------------------- |
+| customHtml | `function` |         | Custom HTML renderer for tooltip content |
+
+#### Tooltip Example
+
+```javascript
+const tooltip = {
+  customHtml: (tooltip) => {
+    const item = tooltip.items[0];
+    return `<span>${item.category}</span> <span>${item.value}</span>`;
+  },
+};
+```
+
+### AxisOptions
+
+These are the common options supported by all axes.
+
+| Name          | Type                 | Default | Description                                                                                                                                       |
+| ------------- | -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| title         | `string`             |         | Title of value axis                                                                                                                               |
+| type          | `category` \| `time` |         | Type of scale being employed. Custom scales can be created and registered with a string key. This allows changing the type of an axis for a chart |
+| position      | `Position`           |         | The location of the axis on the chart. Setting the position can determine whether the chart is a horizontal chart or a vertical chart             |
+| stacked       | `boolean`            | `false` | Should the data be stacked                                                                                                                        |
+| display       | `boolean`            | `true`  | Controls the axis global visibility (visible when true, hidden when false)                                                                        |
+| gridDisplay   | `boolean`            | `true`  | Controls the grid of axis global visibility (visible when true, hidden when false)                                                                |
+| maxTicksLimit | `number`             |         | Maximum number of ticks and gridlines to show                                                                                                     |
+| rotation      | `boolean`            | `true`  | Rotation for tick labels when rotating to condense labels                                                                                         |
+| autoSkip      | `boolean`            | `true`  | If true, automatically calculates how many labels can be shown and hides labels accordingly                                                       |
+| tickWidth     | `number`             |         | Tick width on the horizontal or vertical axis                                                                                                     |
+| ticksStepSize | `number`             |         | User defined fixed step size for the axis                                                                                                         |
+| labelFont     | [Font](#font)        |         | Label font of tick                                                                                                                                |
+| callback      | `function`           |         | Returns the string representation of the tick values that should be displayed on the chart                                                        |
+
+### Font
+
+| Name   | Type     | Default | Description                                                                                                                                                       |
+| ------ | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| size   | `number` |         | Default font size (in px) for text. Supports single or multiple values. Example: `size:14` or `size:[12,14]`                                                      |
+| weight | `number` |         | Default font weight. Supports single or multiple values. Example: `weight:500` or `weight:[200,500]`                                                              |
+| style  | `string` |         | Default font style. Supports single or multiple values. Example: `style:'italic' `or `style:['normal','italic']`                                                  |
+| family | `string` |         | Default font family for all text, follows CSS font-family options. Supports single or multiple values. Example: `family:'Arial'` or `family:['serif', 'cursive']` |
+| color  | `string` |         | Default font color. Supports single or multiple values. Example: `color:'red'` or `color:[blue','purple']`                                                        |

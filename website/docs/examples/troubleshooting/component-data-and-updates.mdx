@@ -1,0 +1,153 @@
+---
+sidebar_position: 1
+keywords:
+  - chart not rendering
+  - chart update
+  - JSON callback
+  - 图表不显示
+---
+
+# Component Data and Updates
+
+Use this guide when `<md-chart>` does not render, a callback does not run, or a nested data or option change is not
+visible.
+
+## The chart is blank
+
+Check the required inputs first:
+
+Inspect `chartElement.type`, `chartElement.data`, and `chartElement.options` in the host application's debugger.
+
+`type` and `data` are required. The type must be registered by the library. The current runtime registry supports
+`area`, `bar`, `column`, `donut`, `gauge`, `line`, `map`, `pie`, `progress`, `range`, `sparkline`, and `streaming`.
+
+Mixed bar/line rendering is configured through per-series options; `mixed` is not a runtime chart type.
+
+Also verify that the chart container has usable dimensions. The component fills its available area, but it cannot
+render a meaningful chart when the containing layout has no height.
+
+## JSON data fails to render
+
+HTML attributes must contain valid JSON with double-quoted property names and strings:
+
+```html
+<!-- Correct -->
+<md-chart type="pie" data='{"Open":12,"Closed":30}'></md-chart>
+```
+
+```html
+<!-- Incorrect JSON -->
+<md-chart type="pie" data="{'Open':12,'Closed':30}"></md-chart>
+```
+
+When possible, assign an object through a JavaScript property:
+
+```javascript
+chartElement.data = {
+  Open: 12,
+  Closed: 30,
+};
+```
+
+Review [Data Formats](/docs/tutorials/data-formats) for chart-specific shapes.
+
+## A callback does not run
+
+JSON serialization removes functions. This attribute cannot preserve `onReady`:
+
+```html
+<md-chart options='{"onReady":"handleReady"}'></md-chart>
+```
+
+Assign an options object instead:
+
+```javascript
+chartElement.options = {
+  onReady: handleReady,
+  tooltip: {
+    formatValue: (scaleValue) => `${scaleValue}%`,
+  },
+};
+```
+
+The same rule applies to all callback and formatter options.
+
+## A nested change is ignored
+
+Lit detects property changes by reference. Mutating an existing nested object may not schedule an update:
+
+```javascript
+// This mutation may not trigger a component update.
+chartElement.options.legend.display = false;
+```
+
+Replace the affected object:
+
+```javascript
+chartElement.options = {
+  ...chartElement.options,
+  legend: {
+    ...chartElement.options?.legend,
+    display: false,
+  },
+};
+```
+
+Alternatively, call `updateProperty()`:
+
+```javascript
+chartElement.updateProperty('options', {
+  ...chartElement.options,
+  legend: {
+    ...chartElement.options?.legend,
+    display: false,
+  },
+});
+```
+
+Use `forceUpdate()` only when a complete chart reconstruction is intended. It destroys and recreates the chart,
+configuration, plugins, legend, tooltip state, and resize observer.
+
+## Streaming data does not append
+
+`pushData()` only operates when `type` is `streaming`:
+
+```javascript
+chartElement.pushData([{ timestamp: '2026-07-23T10:00:00Z', requests: 42 }]);
+```
+
+For other chart types, replace the `data` property with a new array or object.
+
+## Map data does not render
+
+Map requires two different inputs:
+
+- `data.points` and optional `data.routes`;
+- `options.geoData` containing geographic features.
+
+Point coordinates use `[longitude, latitude]`, not `[latitude, longitude]`.
+
+## Events are missed
+
+Register DOM interaction listeners before the interaction and remove them during host cleanup. For queued lifecycle or
+performance events, wait until the component has created its chart instance before calling `onEvent()`:
+
+```javascript
+await chartElement.updateComplete;
+
+chartElement.onEvent('performanceTrack', handlePerformanceItem);
+```
+
+Set `enablePerformance: true` before expecting performance events.
+
+## Enable debug output
+
+Use the project debug module when more lifecycle information is needed:
+
+```javascript
+localStorage.setItem('DEBUG_charts', 'true');
+localStorage.setItem('DEBUG_charts_level', 'debug');
+location.reload();
+```
+
+See the repository `DEBUG.md` guide for module filters, programmatic configuration, and production troubleshooting.

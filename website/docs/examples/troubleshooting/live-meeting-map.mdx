@@ -1,0 +1,222 @@
+---
+sidebar_position: 110
+---
+
+# Live Meeting Map
+
+```jsx live noInline
+const Example = () => {
+  const [geoData, setGeoData] = React.useState({});
+  const chartRef = React.useRef();
+  const baseUrl = useBaseUrl();
+
+  // Define initial options outside
+  const initialOptions = React.useRef({
+    style: 'bubbleMap',
+    projectionType: 'equalEarth',
+    backgroundColor: { outline: '#e0e0e0', hover: '#d3d3d3' },
+    legend: { display: true },
+    tooltip: { showPercentage: true },
+    routeOption: {
+      displayMode: 'hover',
+    },
+    pointStyles: {
+      color: (val) => {
+        if (val.value >= 80) return '#3b82f6';
+        if (val.value >= 60) return '#10b981';
+        if (val.value >= 40) return '#f59e0b';
+        return '#6b7280';
+      },
+      radius: (val) => {
+        if (val.value >= 80) return 12;
+        if (val.value >= 60) return 10;
+        if (val.value >= 40) return 8;
+        return 6;
+      },
+    },
+    geoData: [],
+  });
+
+  React.useEffect(() => {
+    let isMounted = true;
+    async function fetchGeoData() {
+      try {
+        const response = await fetch(`${baseUrl}geo-data/world.geo.json`);
+        const geoJSON = await response.json();
+
+        // Create sample data with known coordinates
+        const sampleLocations = [
+          { name: 'United States', coordinate: [-98, 39], value: 95 },
+          { name: 'China', coordinate: [104, 35], value: 85 },
+          { name: 'Japan', coordinate: [139.69, 35.69], value: 75 },
+          { name: 'United Kingdom', coordinate: [-0.13, 51.51], value: 65 },
+          { name: 'Germany', coordinate: [13.41, 52.52], value: 55 },
+          { name: 'France', coordinate: [2.35, 48.86], value: 45 },
+          { name: 'Australia', coordinate: [149.13, -35.28], value: 35 },
+          { name: 'India', coordinate: [77.21, 28.61], value: 80 },
+          { name: 'Brazil', coordinate: [-47.93, -15.78], value: 50 },
+          { name: 'Canada', coordinate: [-75.70, 45.41], value: 60 },
+        ];
+
+        const mockData = sampleLocations.map((location) => ({
+          category: 'People',
+          name: location.name,
+          value: location.value,
+          coordinate: location.coordinate, // [longitude, latitude]
+        }));
+
+        // Create routes based on actual data points
+        const destinations = [
+          {
+            from: {
+              label: 'United States',
+              longitude: sampleLocations[0].coordinate[0],
+              latitude: sampleLocations[0].coordinate[1],
+              tooltipHtml: `<strong>${sampleLocations[0].name}</strong><br/>Participants: ${sampleLocations[0].value}`,
+              shapeOptions: {
+                icon: { src: 'circle', width: 24, height: 24 },
+                backgroundColor: '#3b82f6',
+                text: 'US',
+                font: { color: 'white', size: 12 },
+              },
+            },
+            to: {
+              label: 'United Kingdom',
+              longitude: sampleLocations[3].coordinate[0],
+              latitude: sampleLocations[3].coordinate[1],
+              tooltipHtml: `<strong>${sampleLocations[3].name}</strong><br/>Participants: ${sampleLocations[3].value}`,
+              shapeOptions: {
+                icon: { src: 'square', width: 24, height: 24 },
+                backgroundColor: '#ef4444',
+                text: 'UK',
+                font: { color: 'white', size: 12 },
+              },
+            },
+            style: {
+              color: '#ef4444',
+              lineWidth: 2,
+              dash: [5, 5],
+            },
+          },
+          {
+            from: {
+              label: 'China',
+              longitude: sampleLocations[1].coordinate[0],
+              latitude: sampleLocations[1].coordinate[1],
+              tooltipHtml: `<strong>${sampleLocations[1].name}</strong><br/>Participants: ${sampleLocations[1].value}`,
+              shapeOptions: {
+                icon: { src: 'circle', width: 26, height: 26 },
+                backgroundColor: '#10b981',
+                text: 'CN',
+                font: { color: 'white', size: 12 },
+              },
+            },
+            to: {
+              label: 'Japan',
+              longitude: sampleLocations[2].coordinate[0],
+              latitude: sampleLocations[2].coordinate[1],
+              tooltipHtml: `<strong>${sampleLocations[2].name}</strong><br/>Participants: ${sampleLocations[2].value}`,
+              shapeOptions: {
+                icon: { src: 'circle', width: 22, height: 22 },
+                backgroundColor: '#f59e0b',
+                text: 'JP',
+                font: { color: 'white', size: 12 },
+              },
+            },
+            style: {
+              color: '#10b981',
+              lineWidth: 2,
+            },
+          },
+          {
+            from: {
+              label: 'India',
+              longitude: sampleLocations[7].coordinate[0],
+              latitude: sampleLocations[7].coordinate[1],
+              tooltipHtml: `<strong>${sampleLocations[7].name}</strong><br/>Participants: ${sampleLocations[7].value}`,
+              shapeOptions: {
+                icon: { src: '/img/cloud.svg', width: 32, height: 32 },
+                text: 'IN',
+                font: { color: 'blue', size: 12 },
+              },
+            },
+            to: {
+              label: 'Australia',
+              longitude: sampleLocations[6].coordinate[0],
+              latitude: sampleLocations[6].coordinate[1],
+              tooltipHtml: `<strong>${sampleLocations[6].name}</strong><br/>Participants: ${sampleLocations[6].value}`,
+              shapeOptions: {
+                icon: { src: 'square', width: 20, height: 20 },
+                backgroundColor: '#8b5cf6',
+                text: 'AU',
+                font: { color: 'white', size: 12 },
+              },
+            },
+            style: {
+              color: '#8b5cf6',
+              lineWidth: 2,
+              dash: [8, 4],
+            },
+          },
+          {
+            from: {
+              label: 'Canada',
+              longitude: sampleLocations[9].coordinate[0],
+              latitude: sampleLocations[9].coordinate[1],
+              tooltipHtml: `<strong>${sampleLocations[9].name}</strong><br/>Participants: ${sampleLocations[9].value}`,
+              shapeOptions: {
+                icon: { src: 'circle', width: 22, height: 22 },
+                backgroundColor: '#ec4899',
+                text: 'CA',
+                font: { color: 'white', size: 12 },
+              },
+            },
+            to: {
+              label: 'Germany',
+              longitude: sampleLocations[4].coordinate[0],
+              latitude: sampleLocations[4].coordinate[1],
+              tooltipHtml: `<strong>${sampleLocations[4].name}</strong><br/>Participants: ${sampleLocations[4].value}`,
+              shapeOptions: {
+                icon: { src: 'square', width: 20, height: 20 },
+                backgroundColor: '#14b8a6',
+                text: 'DE',
+                font: { color: 'white', size: 12 },
+              },
+            },
+            style: {
+              color: '#14b8a6',
+              lineWidth: 1.5,
+            },
+          },
+        ];
+
+        // Update geoData in options
+        initialOptions.current.geoData = geoJSON.features;
+
+        const data = {
+          points: mockData,
+          routes: destinations,
+        };
+
+        if (isMounted) setGeoData(data);
+      } catch (error) {
+        console.error('Failed to fetch geo data:', error);
+      }
+    }
+
+    fetchGeoData();
+
+    if (chartRef.current) {
+      chartRef.current.options = initialOptions.current;
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  return <md-chart type="map" data={JSON.stringify(geoData)} ref={chartRef} />;
+};
+
+render(<Example />);
+```

@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "baseUrl": "./",
+    "moduleResolution": "node",
+    "module": "es2015",
+    "target": "es2019",
+    "lib": ["es2019", "dom"],
+    "strict": true,
+    "jsx": "react",
+    "declaration": true,
+    "allowSyntheticDefaultImports": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strictFunctionTypes": true,
+    "listFiles": false,
+    "declarationDir": "./dist/types",
+    "outDir": "./dist/lib",
+    "typeRoots": ["./node_modules/@types"],
+    "paths": {
+      "~enums": ["src/enums"],
+      "~types": ["src/types"],
+      "~types/*": ["src/types/*"]
+    }
+  },
+  "include": ["./src/**/*", "./test/**/*"]
+}

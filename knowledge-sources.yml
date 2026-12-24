@@ -1,0 +1,505 @@
+schema_version: 1
+
+knowledge_base:
+  name: Charts documentation knowledge base
+  description: >
+    Maintains public, contributor, and Git-tracked derived knowledge as the
+    authoritative corpus and generates an ignored PageIndex delivery when needed.
+  default_language: en
+
+checkpoint:
+  path: knowledge-sync-state.yml
+  commit_field: last_synced_commit
+  tracking_branch_field: tracking_branch
+  default_range: last_synced_commit..HEAD
+  include_worktree: true
+  require_commit_exists: true
+  require_ancestor_of_target: true
+  advance_after_validation: true
+  advance_on_tracking_branch_only: true
+  skip_advance_for_knowledge_only_changes: true
+
+corpus:
+  sources:
+    - path: README.md
+      role: getting-started
+      generated: false
+    - path: website/docs/tutorials/**/*.md
+      role: user-guide
+      generated: false
+    - path: website/docs/tutorials/**/*.mdx
+      role: user-guide
+      generated: false
+    - path: website/docs/examples/**/*.md
+      role: example
+      generated: false
+    - path: website/docs/examples/**/*.mdx
+      role: example
+      generated: false
+    - path: website/docs/api/**/*.md
+      role: api-reference
+      generated: true
+      generator: TypeDoc
+    - path: docs/*.md
+      role: contributor-guide
+      generated: false
+    - path: docs/derived-knowledge/**/*.md
+      role: derived-knowledge
+      generated: false
+      managed_by: sync-chart-knowledge
+    - path: DEBUG.md
+      role: troubleshooting
+      generated: false
+    - path: CHANGELOG.md
+      role: release-history
+      generated: true
+      generator: tools/generate-changelog.js
+  exclusions:
+    - path: generated-corpus/**
+      reason: Generated PageIndex delivery documents; never treat them as authoring sources.
+  generated_documents:
+    - path: website/docs/tutorials/getting-started.md
+      source_paths:
+        - README.md
+      generator: npm run website:prepare
+    - path: generated-corpus/**/*.md
+      source_paths:
+        - website/docs/**/*.md
+        - website/docs/**/*.mdx
+        - docs/derived-knowledge/**/*.md
+        - docs/*.md
+        - README.md
+        - DEBUG.md
+        - CHANGELOG.md
+      generator: npm run knowledge:prepare
+      validator: npm run knowledge:check
+      generated_marker: AUTO-GENERATED FOR PAGEINDEX. DO NOT EDIT.
+
+derived_knowledge:
+  source_directory: docs/derived-knowledge
+  delivery_prefix: derived
+  tracked_in_git: true
+  managed_by: sync-chart-knowledge
+  update_mode: incremental
+  human_review_required: true
+  required_frontmatter:
+    knowledge_kind: derived
+    managed_by: sync-chart-knowledge
+    source_paths: non-empty-list
+  creation_criteria:
+    - synthesizes-facts-from-multiple-authoritative-sources
+    - fills-a-confirmed-knowledge-gap
+    - provides-a-cross-cutting-matrix-index-limitation-or-troubleshooting-path
+  prohibited_content:
+    - duplicated-api-reference
+    - copied-tutorial-narrative
+    - unsupported-inference
+
+authority:
+  precedence:
+    - source: runtime-registration
+      paths:
+        - src/charts/charts.ts
+      governs:
+        - supported-chart-types
+    - source: public-types-and-enums
+      paths:
+        - src/**/*.types.ts
+        - src/**/*.type.ts
+        - src/charts/donut/types.ts
+        - src/types/**/*.ts
+        - src/enums/**/*.ts
+      governs:
+        - public-api-names
+        - accepted-types
+        - callbacks
+        - event-payloads
+    - source: defaults-and-behavior
+      paths:
+        - src/**/*.ts
+      governs:
+        - default-values
+        - runtime-behavior
+        - lifecycle
+    - source: tests
+      paths:
+        - test/**/*.spec.ts
+      governs:
+        - verified-edge-cases
+    - source: api-reference
+      paths:
+        - website/docs/api/**/*.md
+      governs:
+        - generated-public-reference
+    - source: tutorials-and-examples
+      paths:
+        - website/docs/tutorials/**
+        - website/docs/examples/**
+      governs:
+        - recommended-usage
+        - explanations
+        - examples
+    - source: release-history
+      paths:
+        - CHANGELOG.md
+      governs:
+        - version-history
+
+ai_sync:
+  mode: changed-files-only
+  human_review_required: true
+  allow_full_regeneration: false
+  workflow:
+    - resolve-and-validate-checkpoint
+    - inspect-git-diff
+    - classify-public-knowledge-impact
+    - resolve-affected-documents-from-mappings
+    - verify-facts-against-authoritative-sources
+    - identify-derived-knowledge-gaps
+    - update-smallest-possible-document-set
+    - validate-links-api-names-defaults-and-examples
+    - refresh-and-validate-pageindex-delivery
+    - report-unresolved-conflicts
+
+constraints:
+  - id: single-source-of-truth
+    severity: required
+    rule: Do not create a second manually maintained copy of existing tutorial, API, example, or contributor content.
+  - id: generated-delivery-only
+    severity: required
+    rule: Never edit generated-corpus directly; update its owning source document and regenerate the PageIndex delivery.
+  - id: derived-knowledge-is-tracked
+    severity: required
+    rule: Maintain docs/derived-knowledge as reviewed Git-tracked source documents rather than ephemeral PageIndex output.
+  - id: derived-knowledge-provenance
+    severity: required
+    rule: Every derived knowledge document must declare non-empty source_paths and contain only facts verified against those sources.
+  - id: derived-knowledge-no-duplication
+    severity: required
+    rule: Create derived knowledge only for cross-cutting gaps and link to API or tutorials instead of copying their content.
+  - id: incremental-updates
+    severity: required
+    rule: Update only documents mapped to changed public API or behavior unless a full audit is explicitly requested.
+  - id: valid-sync-checkpoint
+    severity: required
+    rule: Verify that last_synced_commit exists and is an ancestor of the target commit before using it as a baseline.
+  - id: safe-checkpoint-advance
+    severity: required
+    rule: Advance last_synced_commit only to a committed snapshot that was analyzed successfully after all required validation passes.
+  - id: tracking-branch-checkpoint
+    severity: required
+    rule: Do not advance the shared checkpoint outside its tracking branch unless the user explicitly authorizes it.
+  - id: exact-public-identifiers
+    severity: required
+    rule: Preserve exact case-sensitive option, event, type, class, method, and enum names from TypeScript sources.
+  - id: runtime-support
+    severity: required
+    rule: Treat SUPPORTED_CHARTS in src/charts/charts.ts as the authority for chart types that can be instantiated.
+  - id: default-values
+    severity: required
+    rule: Verify defaults against getDefaultOptions(), class defaults, or merged base defaults before documenting them.
+  - id: callbacks-are-properties
+    severity: required
+    rule: State that callback functions must be assigned through JavaScript properties and cannot be serialized in JSON attributes.
+  - id: code-evidence
+    severity: required
+    rule: Every new factual statement about behavior must be traceable to source code, a test, or an existing authoritative document.
+  - id: no-invented-support
+    severity: required
+    rule: Do not infer support from an enum, dependency, or Chart.js feature when the library has not registered or exposed it.
+  - id: version-awareness
+    severity: required
+    rule: Keep historical behavior in release documentation and do not present it as current behavior without a version qualifier.
+  - id: safe-examples
+    severity: required
+    rule: Do not add secrets, unsafe user-provided HTML, or examples that omit required event-listener and chart cleanup.
+  - id: existing-doc-language
+    severity: recommended
+    rule: Match the language and terminology of the document being edited; keep API identifiers in English.
+  - id: preserve-live-examples
+    severity: recommended
+    rule: Preserve Docusaurus live-example wrappers and page imports unless the example itself must change.
+  - id: generated-getting-started
+    severity: required
+    rule: Update README.md instead of editing website/docs/tutorials/getting-started.md as an independent source.
+  - id: explicit-uncertainty
+    severity: required
+    rule: Record unresolved contradictions instead of silently selecting or inventing an answer.
+
+mappings:
+  - id: getting-started
+    source_paths:
+      - package.json
+      - src/index.ts
+      - src/charts/charts.ts
+      - src/components/chart/**
+    document_paths:
+      - README.md
+      - website/docs/tutorials/getting-started.md
+      - website/docs/tutorials/chart-selection.mdx
+      - website/docs/tutorials/data-formats.mdx
+
+  - id: chart-area
+    source_paths:
+      - src/charts/area/**
+      - src/charts/line/**
+      - src/charts/xy/**
+    document_paths:
+      - website/docs/tutorials/charts/area.mdx
+      - website/docs/tutorials/charts/line.mdx
+      - website/docs/tutorials/charts/mixed.mdx
+
+  - id: chart-bar
+    source_paths:
+      - src/charts/bar/**
+      - src/charts/xy/**
+    document_paths:
+      - website/docs/tutorials/charts/bar.mdx
+      - website/docs/tutorials/charts/mixed.mdx
+
+  - id: chart-column
+    source_paths:
+      - src/charts/column/**
+      - src/charts/bar/**
+      - src/charts/xy/**
+    document_paths:
+      - website/docs/tutorials/charts/column.mdx
+      - website/docs/tutorials/charts/mixed.mdx
+
+  - id: chart-donut
+    source_paths:
+      - src/charts/donut/**
+      - src/charts/pie/**
+    document_paths:
+      - website/docs/tutorials/charts/donut.mdx
+      - website/docs/tutorials/charts/pie.mdx
+
+  - id: chart-gauge
+    source_paths:
+      - src/charts/gauge/**
+    document_paths:
+      - website/docs/tutorials/charts/gauge.mdx
+
+  - id: chart-line
+    source_paths:
+      - src/charts/line/**
+      - src/charts/xy/**
+    document_paths:
+      - website/docs/tutorials/charts/line.mdx
+      - website/docs/tutorials/charts/mixed.mdx
+
+  - id: chart-map
+    source_paths:
+      - src/charts/map/**
+    document_paths:
+      - website/docs/tutorials/charts/map.mdx
+      - website/docs/examples/troubleshooting/live-meeting-map.mdx
+      - website/docs/examples/troubleshooting/participants-map.mdx
+
+  - id: chart-pie
+    source_paths:
+      - src/charts/pie/**
+    document_paths:
+      - website/docs/tutorials/charts/pie.mdx
+
+  - id: chart-progress
+    source_paths:
+      - src/charts/progress/**
+    document_paths:
+      - website/docs/tutorials/charts/progress.mdx
+
+  - id: chart-range
+    source_paths:
+      - src/charts/range/**
+      - src/charts/line/**
+      - src/charts/xy/**
+    document_paths:
+      - website/docs/tutorials/charts/range.mdx
+
+  - id: chart-sparkline
+    source_paths:
+      - src/charts/sparkline/**
+      - src/charts/line/**
+      - src/charts/xy/**
+    document_paths:
+      - website/docs/tutorials/charts/sparkline.mdx
+
+  - id: chart-streaming
+    source_paths:
+      - src/charts/streaming/**
+      - src/charts/xy/**
+    document_paths:
+      - website/docs/tutorials/charts/streaming.mdx
+
+  - id: component-events-and-state
+    source_paths:
+      - src/components/chart/**
+      - src/types/chart.event.types.ts
+      - src/types/chart.legend.types.ts
+      - src/types/chart.types.ts
+      - src/charts/xy/xy.types.ts
+      - src/charts/map/map.types.ts
+      - src/charts/progress/progress.types.ts
+    document_paths:
+      - website/docs/tutorials/advanced/events-and-states.mdx
+      - website/docs/examples/troubleshooting/component-data-and-updates.mdx
+
+  - id: tooltip
+    source_paths:
+      - src/charts/tooltip/**
+    document_paths:
+      - website/docs/tutorials/advanced/tooltip.mdx
+
+  - id: themes-and-colors
+    source_paths:
+      - src/core/themes.ts
+      - src/core/colorsets.ts
+      - src/core/settings.ts
+      - src/components/themes/**
+      - src/components/colorsets/**
+    document_paths:
+      - website/docs/tutorials/global-settings.mdx
+      - website/docs/examples/others/theme-colors.mdx
+
+  - id: accessibility
+    source_paths:
+      - src/charts/.plugins/a11y-*.ts
+      - src/types/chart.types.ts
+    document_paths:
+      - website/docs/tutorials/advanced/accessibility.mdx
+
+  - id: performance
+    source_paths:
+      - src/charts/.plugins/performance.ts
+      - src/charts/.internal/chart.ts
+      - src/types/chart.event.types.ts
+    document_paths:
+      - website/docs/tutorials/advanced/performance.mdx
+
+  - id: data-from-url
+    source_paths:
+      - src/core/http.ts
+      - src/core/settings.ts
+      - src/components/chart/chart.ts
+    document_paths:
+      - website/docs/tutorials/advanced/data-from-url.mdx
+
+  - id: debugging
+    source_paths:
+      - src/core/debug.ts
+      - src/core/settings.ts
+    document_paths:
+      - DEBUG.md
+
+  - id: architecture
+    source_paths:
+      - src/index.ts
+      - src/charts/charts.ts
+      - src/charts/.internal/**
+      - src/charts/.plugins/**
+      - src/components/chart/**
+    document_paths:
+      - docs/ARCHITECTURE.md
+      - docs/LIT_LIFECYCLE.md
+      - docs/KNOWLEDGE_MAINTENANCE.md
+
+  - id: derived-chart-capability-matrix
+    source_paths:
+      - src/charts/charts.ts
+      - src/enums/index.ts
+      - src/charts/area/**
+      - src/charts/bar/**
+      - src/charts/column/**
+      - src/charts/donut/**
+      - src/charts/gauge/**
+      - src/charts/line/**
+      - src/charts/map/**
+      - src/charts/pie/**
+      - src/charts/progress/**
+      - src/charts/range/**
+      - src/charts/sparkline/**
+      - src/charts/streaming/**
+    document_paths:
+      - docs/derived-knowledge/chart-capability-matrix.md
+
+  - id: derived-event-callback-index
+    source_paths:
+      - src/enums/index.ts
+      - src/types/chart.event.types.ts
+      - src/types/chart.legend.types.ts
+      - src/types/chart.types.ts
+      - src/charts/.internal/chart.ts
+      - src/charts/legend/**
+      - src/charts/tooltip/**
+      - src/charts/xy/**
+      - src/charts/map/**
+      - src/charts/progress/**
+      - src/components/chart/**
+    document_paths:
+      - docs/derived-knowledge/event-callback-index.md
+
+  - id: derived-source-ownership-map
+    source_paths:
+      - src/index.ts
+      - src/charts/charts.ts
+      - src/charts/.internal/**
+      - src/charts/.plugins/**
+      - src/components/**
+      - src/core/**
+      - src/helpers/**
+      - src/types/**
+      - src/enums/**
+    document_paths:
+      - docs/derived-knowledge/source-ownership-map.md
+
+  - id: derived-known-limitations
+    source_paths:
+      - AGENTS.md
+      - package.json
+      - knowledge-sources.yml
+      - src/charts/charts.ts
+      - src/enums/index.ts
+      - src/types/chart.types.ts
+      - src/components/chart/**
+      - website/docs/tutorials/charts/gauge.mdx
+    document_paths:
+      - docs/derived-knowledge/known-limitations.md
+
+  - id: knowledge-maintenance-workflow
+    source_paths:
+      - .agents/skills/sync-chart-knowledge/**
+      - .gitignore
+      - AGENTS.md
+      - package.json
+      - tools/prepare-pageindex-docs.js
+      - knowledge-sources.yml
+      - knowledge-sync-state.yml
+    document_paths:
+      - AGENTS.md
+      - docs/KNOWLEDGE_MAINTENANCE.md
+
+known_conflicts:
+  - id: lit-major-version
+    status: needs-owner-decision
+    sources:
+      - AGENTS.md
+      - package.json
+    description: AGENTS.md describes Lit 2 while package.json currently declares Lit 3.3.2.
+  - id: word-cloud-registration
+    status: documented-by-runtime-registry
+    sources:
+      - src/enums/index.ts
+      - src/charts/charts.ts
+    description: ChartType contains wordCloud, but SUPPORTED_CHARTS does not register an implementation.
+  - id: gauge-readiness
+    status: experimental
+    sources:
+      - website/docs/tutorials/charts/gauge.mdx
+      - src/charts/charts.ts
+    description: Gauge is registered at runtime, but its tutorial states that it is not ready.
+  - id: generic-chart-data-any
+    status: technical-debt
+    sources:
+      - src/types/chart.types.ts
+      - AGENTS.md
+    description: The generic ChartData alias contains any while project contribution rules forbid new any usage.

@@ -1,0 +1,67 @@
+# Mini Stacked Bar
+
+```example bar
+///data
+[{
+  name: "CHAFFEY COLLEGE",
+  used: 5,
+  assigned: 8,
+  available: 87,
+}]
+
+///options
+{
+  categoryAxis:{
+    display: false,
+    dataKey: 'name',
+    stacked: true,
+  },
+  valueAxes: [{
+    stacked: true,
+    display: false,
+    max: data.reduce((total, obj) => {
+      return total + Object.keys(obj)
+        .filter(key => key !== 'name')
+        .reduce((subTotal, key) => subTotal + obj[key], 0);
+    }, 0),
+  }],
+  legend: {
+    display: false,
+  },
+  colorMapping: {
+    used: '#535573',
+    assigned: '#8C91BD',
+    available: '#CED2ED',
+  },
+  seriesOptions:{
+    styleMapping: {
+      used: { order: 0, },
+      assigned: { order: 1, },
+      available: { order: 2, },
+    },
+  },
+  tooltip: {
+    appendToBody: true,
+    customHtml: (tooltipModel) => {
+      let html = `<div>`;
+      html += `<div class="font-bold">${data[0].name}</div>`;
+
+      tooltipModel.items.forEach((item) => {
+        html += `<div class="flex">
+            <span>
+              <span class="inline-block rounded-sm h-[0.75em] w-[0.75em]" style="background: ${item.backgroundColor};"></span>
+              ${item.label}:
+            </span>
+            <span class="text-right flex-1 ml-4">${item.value} (${Math.round((item.value/tooltipModel.total )*100)}%)</span>
+          </div>`;
+      });
+
+      html += `</div>`;
+      return html;
+    },
+  },
+}
+
+///style
+width: 300px; height: 100px;
+```

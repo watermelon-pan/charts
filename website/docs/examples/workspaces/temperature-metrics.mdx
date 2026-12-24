@@ -1,0 +1,332 @@
+---
+sidebar_position: 3
+---
+
+# Temperature Metrics
+
+```example range
+///data
+[
+  {
+    "time": "2025-08-03T00:00:00Z",
+    "max": 22.6,
+    "mean": 19.3,
+    "min": 17.2
+  },
+  {
+    "time": "2025-08-04T00:00:00Z",
+    "max": 26.6,
+    "mean": 21.6,
+    "min": 18.7
+  },
+  {
+    "time": "2025-08-05T00:00:00Z",
+    "max": 23.7,
+    "mean": 21.2,
+    "min": 18.7
+  },
+  {
+    "time": "2025-08-06T00:00:00Z",
+    "max": 23.6,
+    "mean": 21.3,
+    "min": 18.4
+  },
+  {
+    "time": "2025-08-07T00:00:00Z",
+    "max": 24.2,
+    "mean": 21.6,
+    "min": 18.8
+  },
+  {
+    "time": "2025-08-08T00:00:00Z",
+    "max": 23.5,
+    "mean": 21.4,
+    "min": 18.4
+  },
+  {
+    "time": "2025-08-09T00:00:00Z",
+    "max": 22.0,
+    "mean": 19.9,
+    "min": 17.5
+  },
+  {
+    "time": "2025-08-10T00:00:00Z",
+    "max": 22.1,
+    "mean": 19.5,
+    "min": 17.3
+  },
+  {
+    "time": "2025-08-11T00:00:00Z",
+    "max": 23.2,
+    "mean": 21.0,
+    "min": 18.2
+  },
+  {
+    "time": "2025-08-12T00:00:00Z",
+    "max": 23.4,
+    "mean": 21.2,
+    "min": 18.5
+  },
+  {
+    "time": "2025-08-13T00:00:00Z",
+    "max": 25,
+    "mean": 23,
+    "min": 18.1
+  },
+  {
+    "time": "2025-08-14T00:00:00Z",
+    "max": 25.5,
+    "mean": 23.2,
+    "min": 19.1
+  },
+  {
+    "time": "2025-08-15T00:00:00Z",
+    "max": 26.4,
+    "mean": 21.8,
+    "min": 17.3
+  },
+  {
+    "time": "2025-08-16T00:00:00Z",
+    "max": 21.4,
+    "mean": 19.3,
+    "min": 16.9
+  },
+  {
+    "time": "2025-08-17T00:00:00Z",
+    "max": 22.1,
+    "mean": 18.8,
+    "min": 16.7
+  },
+  {
+    "time": "2025-08-18T00:00:00Z",
+    "max": 23.2,
+    "mean": 20.2,
+    "min": 17.4
+  },
+  {
+    "time": "2025-08-19T00:00:00Z",
+    "max": 25.6,
+    "mean": 20.9,
+    "min": 17.7
+  },
+  {
+    "time": "2025-08-20T00:00:00Z",
+    "max": 23.4,
+    "mean": 20.8,
+    "min": 18.2
+  },
+  {
+    "time": "2025-08-21T00:00:00Z",
+    "max": 24.0,
+    "mean": 21.4,
+    "min": 19.2
+  },
+  {
+    "time": "2025-08-22T00:00:00Z",
+    "max": 23.5,
+    "mean": 21.5,
+    "min": 19.3
+  },
+  {
+    "time": "2025-08-23T00:00:00Z",
+    "max": 22.6,
+    "mean": 20.8,
+    "min": 18.7
+  },
+  {
+    "time": "2025-08-24T00:00:00Z",
+    "max": 22.9,
+    "mean": 20.3,
+    "min": 18.2
+  },
+  {
+    "time": "2025-08-25T00:00:00Z",
+    "max": 23.9,
+    "mean": 21.5,
+    "min": 19.3
+  },
+  {
+    "time": "2025-08-26T00:00:00Z",
+    "max": 24.0,
+    "mean": 21.7,
+    "min": 19.4
+  },
+  {
+    "time": "2025-08-27T00:00:00Z",
+    "max": 24.2,
+    "mean": 21.2,
+    "min": 19.0
+  },
+  {
+    "time": "2025-08-28T00:00:00Z",
+    "max": 23.8,
+    "mean": 21.3,
+    "min": 19.0
+  },
+  {
+    "time": "2025-08-29T00:00:00Z",
+    "max": 23.7,
+    "mean": 21.0,
+    "min": 18.5
+  },
+  {
+    "time": "2025-08-30T00:00:00Z",
+    "max": 21.5,
+    "mean": 19.6,
+    "min": 17.6
+  },
+  {
+    "time": "2025-08-31T00:00:00Z",
+    "max": 22.9,
+    "mean": 19.5,
+    "min": 17.3
+  },
+  {
+    "time": "2025-09-01T00:00:00Z",
+    "max": 23.6,
+    "mean": 21.2,
+    "min": 18.7
+  }
+]
+
+///options
+{
+  colorMapping: {
+    max: '#d7d9ec89',
+    min: '#d7d9ec89',
+    mean: '#19b800ff',
+  },
+  categoryAxis: {
+    dataKey: 'time',
+    autoSkip: false,
+    rotation: false,
+    title: 'Day of the Month',
+    callback: (label, index, ticks) => {
+      const date = new Date(label);
+      const day = date.getDate();
+      const month = date.toLocaleString('en-US', { month: 'short' });
+      return day === 1 ? month : String(day).padStart(2, '0');
+    },
+  },
+  seriesOptions: {
+    tension: 0.3,
+    pointRadius: 0,
+    pointHoverRadius: 0,
+    styleMapping: {
+      max: {
+        order: 0,
+        lineWidth: 0,
+        tooltipDisabled: true,
+      },
+      mean: {
+        order: 1,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 3,
+        pointHoverRadius: 4,
+        lineWidth: 2,
+      },
+      min: {
+        order: 2,
+        lineWidth: 0,
+        tooltipDisabled: true,
+      },
+    },
+  },
+  valueAxes: [
+    {
+      title: 'Temperature',
+      ticksStepSize: 2,
+      thresholds: [
+        {
+          thickness: 2,
+          value: 22,
+          color: '#cbcbcbff',
+          aboveColor: '#ff0000ff',
+          label: {
+            content: 'Acceptable',
+            display: 'always',
+            position: 'start',
+            align: 'start',
+            backgroundColor: 'transparent',
+            font: {
+              weight: 400,
+            },
+          },
+        },
+        {
+          thickness: 2,
+          value: 18,
+          color: '#cbcbcbff',
+          label: {
+            content: 'Acceptable',
+            display: 'always',
+            position: 'start',
+            align: 'start',
+            backgroundColor: 'transparent',
+            font: {
+              weight: 400,
+            },
+          },
+        },
+        {
+          thickness: 2,
+          value: 20,
+          color: '#cbcbcbff',
+          belowColor: '#fc9d03',
+          label: {
+            content: 'Excellent',
+            display: 'always',
+            position: 'start',
+            align: 'start',
+            backgroundColor: 'transparent',
+            font: {
+              weight: 400,
+            },
+          },
+        },
+      ],
+    },
+  ],
+  legend: {
+    display: false,
+  },
+  tooltip: {
+    customColors: (data) => {
+      const averageTemperature = data.items.find((item) => item.label === 'mean');
+      let bgColor = '';
+      if (averageTemperature.value > 18 && averageTemperature.value < 20) {
+        bgColor = '#fc9d03';
+      } else if (averageTemperature.value > 22 || averageTemperature.value < 18) {
+        bgColor = '#ff0000';
+      } else {
+        bgColor = '#19b800';
+      }
+      return {
+        backgroundColor: bgColor,
+        borderColor: bgColor,
+      };
+    },
+    customHtml: (data) => {
+      let averageTemperature = 0;
+      let minTemperature = 0;
+      let maxTemperature = 0;
+      data.items.forEach((item) => {
+        const label = '';
+        if (item.label === 'mean') {
+          averageTemperature = item.value;
+        } else if (item.label === 'min') {
+          minTemperature = item.value;
+        } else if (item.label === 'max') {
+          maxTemperature = item.value;
+        }
+      });
+      return `<div style="width:200px"> Average Temperature: ${averageTemperature}°C <br>  Min Temperature: ${minTemperature}°C <br>  Max Temperature: ${maxTemperature}°C <br></div>`;
+    },
+  },
+}
+
+///style
+height: 300px;
+width: 100%;
+```

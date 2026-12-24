@@ -1,0 +1,1072 @@
+---
+sidebar_position: 110
+---
+
+# Map Chart
+
+Map chart is a chart type based on the secondary development of `Chartjs-chart-geo` plugin. We have done some data processing and added some special features.
+
+For example, multi-dimensional display, map item and legend support click callback, and map drag and drop zoom.
+
+```jsx live noInline
+const initialOptions = {
+  style: 'choropleth',
+  projectionType: 'equalEarth',
+  colors: ['#FFFFFF', '#BFBFFF', '#8080FF', '#4040FF', '#0000FF'],
+  backgroundColor: {
+    outline: '#fff',
+  },
+  enableScale: true,
+  legend: {
+    display: true,
+  },
+};
+
+const Example = () => {
+  const [mapData, setMapData] = React.useState({});
+  const chartRef = React.useRef();
+  const baseUrl = useBaseUrl();
+
+  React.useEffect(() => {
+    let isMounted = true;
+    async function fetchGeoData() {
+      try {
+        const response = await fetch(`${baseUrl}geo-data/world.geo.json`);
+        const geoJSON = await response.json();
+
+        const mockData = geoJSON.features.slice(0, 10).map((feature) => ({
+          category: 'Population',
+          name: feature.properties.name,
+          value: Math.floor(Math.random() * 1000),
+        }));
+
+        // Set geoData in options
+        initialOptions.geoData = geoJSON.features;
+
+        // Set points in data
+        const data = {
+          points: mockData,
+        };
+
+        if (isMounted) setMapData(data);
+      } catch (error) {
+        console.error('Failed to fetch geo data:', error);
+      }
+    }
+
+    fetchGeoData();
+
+    if (chartRef.current) {
+      chartRef.current.options = initialOptions;
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  return (
+    <div>
+      <md-chart type="map" data={JSON.stringify(mapData)} ref={chartRef} />
+      <div style={{ marginTop: '10px', display: 'flex', gap: '10px' }}>
+        <button onClick={() => chartRef.current?.chart?.zoomIn()}>Zoom In</button>
+        <button onClick={() => chartRef.current?.chart?.zoomOut()}>Zoom Out</button>
+        <button onClick={() => chartRef.current?.chart?.resetZoom()}>Reset Zoom</button>
+      </div>
+    </div>
+  );
+};
+
+render(<Example />);
+```
+
+## Data
+
+The map chart data structure includes:
+
+```typescript
+{
+  points: [
+    {
+      category: string,  // Data category/series name
+      name: string,      // Geographic feature name
+      value: number,     // Data value
+      coordinate?: [number, number],  // Optional [longitude, latitude]
+      shape?: 'circle' | 'pie' | 'custom',  // Rendering mode (default: native bubble)
+      shapeOptions?: CircleShapeOptions | PieShapeOptions | CustomShapeOptions,
+    }
+  ],
+  routes?: [           // Optional route paths for bubble maps
+    {
+      from: { label: string, longitude: number, latitude: number },
+      to: { label: string, longitude: number, latitude: number },
+      style?: { color?: string, width?: number }
+    }
+  ]
+}
+```
+
+## Options
+
+Map chart configuration options: [MapChartOptions](../../api/interfaces/MapChartOptions)
+
+| Option              | Type                                                  | Default      | Applies To   | Description                                                    |
+| ------------------- | ----------------------------------------------------- | ------------ | ------------ | -------------------------------------------------------------- |
+| geoData             | `Feature[]`                                           | `[]`         | Both         | GeoJSON features array for map rendering                       |
+| style               | `choropleth`\|`bubbleMap`                             | `choropleth` | Both         | Map visualization style                                        |
+| backgroundColor     | `BackgroundColorOptions`                              |              | Both         | Map background colors (outline and hover)                      |
+| projectionType      | `string`                                              | `mercator`   | Both         | Map projection method (mercator, equalEarth, etc.)             |
+| enableScale         | `boolean`                                             | `false`      | Both         | Show/hide the color (choropleth) or size (bubble) scale legend |
+| legend              | [LegendOptions](../../api/interfaces/LegendOptions)   |              | Both         | Legend configuration                                           |
+| tooltip             | [TooltipOptions](../../api/interfaces/TooltipOptions) |              | Both         | Tooltip configuration                                          |
+| onPointClick        | `function`                                            |              | Both         | Callback when map item is clicked                              |
+| **Choropleth Only** |                                                       |              |              |                                                                |
+| colorQuantize       | `number`                                              | `5`          | `choropleth` | Number of color quantization levels                            |
+| colors              | `string[]`                                            |              | `choropleth` | Custom color scale for choropleth maps                         |
+| enableLabelFilter   | `boolean`                                             | `false`      | `choropleth` | Enable label filtering on click                                |
+| **Bubble Map Only** |                                                       |              |              |                                                                |
+| pointStyles         | `PointStylesOptions`                                  |              | `bubbleMap`  | Styling options for bubble map points                          |
+| colorMapping        | `Record<string, string[]>`                            |              | `bubbleMap`  | Custom color mapping for bubble series                         |
+| routeOption         | [RouteOption](../../api/interfaces/RouterOption)      |              | `bubbleMap`  | Route path visualization options                               |
+
+**Notes:**
+
+- **Both**: Option applies to both choropleth and bubble map styles
+- **choropleth**: Option only works when `style: 'choropleth'`
+- **bubbleMap**: Option only works when `style: 'bubbleMap'`
+- `enableScale`: For choropleth maps, shows color scale legend; for bubble maps, shows size scale legend
+
+### BackgroundColorOptions
+
+```typescript
+{
+  outline?: string,  // Outline/background color (default: '#fff')
+  hover?: string     // Hover state background color
+}
+```
+
+### PointStylesOptions
+
+For bubble maps, customize individual point appearance:
+
+```typescript
+{
+  radius?: number | ((data: any) => number),  // Point radius
+  color?: (data: any) => string,              // Point color
+}
+```
+
+You can set `shape` and `shapeOptions` per data point to configure its appearance.
+
+### Point Shape Options
+
+The `shape` field on each data point controls how it is rendered. Use `shapeOptions` to provide shape-specific configuration:
+
+- **`'circle'`** — Styles the native bubble marker (`backgroundColor`, `radius`). No custom label is rendered.
+- **`'pie'`** — Draws a mini pie chart at the point's position. Each slice represents a legend/category proportion.
+- **`'custom'`** — The default bubble is hidden and replaced with a custom label supporting text, icon (image/SVG), and a customizable background.
+- **Not set (default)** — Renders the native Chart.js bubble marker with default styling.
+
+```typescript
+// Point — top-level shape fields
+{
+  shape?: 'circle' | 'pie' | 'custom',  // Rendering mode (unset = native bubble)
+  shapeOptions?: CircleShapeOptions | PieShapeOptions | CustomShapeOptions,
+}
+
+// CircleShapeOptions — for shape: 'circle'
+{
+  backgroundColor?: string,      // Bubble color
+  radius?: number,               // Bubble radius in pixels
+}
+
+// PieShapeOptions — for shape: 'pie'
+{
+  radius?: number,               // Pie radius in pixels (default: 16)
+  slices?: PieSlice[],           // Data slices (value + color + optional label)
+  borderColor?: string,          // Border color between slices (default: '#fff')
+  borderWidth?: number,          // Border width between slices (default: 1)
+  innerRadius?: number,          // Inner radius for donut style (0 = full pie, default: 0)
+  innerBackgroundColor?: string, // Color for donut hole (default: '#fff')
+  hoverBorderColor?: string,     // Hover border around the whole pie
+  hoverBorderWidth?: number,     // Hover border width (default: 2)
+  centerText?: string,           // Text in the center (e.g., total)
+  centerFont?: Font,             // Font styling for center text
+  hoverCenterFontColor?: string, // Hover color for center text
+  offsetY?: number,              // Vertical offset from center
+}
+
+// PieSlice
+{
+  value: number,                 // Numeric value (proportions computed automatically)
+  color: string,                 // Fill color for this slice
+  label?: string,                // Optional label for the slice
+}
+
+// CustomShapeOptions — for shape: 'custom' (default)
+{
+  text?: string,                 // Text content
+  font?: Font,                   // Font styling (size, family, color, weight, etc.)
+  icon?: {
+    src: string,                 // Image URL, base64, inline SVG, or built-in shape ('circle', 'square')
+    width?: number,              // Icon width in pixels (default: 16)
+    height?: number,             // Icon height in pixels (default: 16)
+  },
+  hoverIcon?: {                  // Icon to display on hover (falls back to `icon` when not set)
+    src: string,                 // Same formats as icon.src
+    width?: number,              // Defaults to icon.width or 16
+    height?: number,             // Defaults to icon.height or 16
+  },
+  backgroundColor?: string,     // Background color
+  borderColor?: string,         // Border color
+  borderWidth?: number,         // Border width
+  borderRadius?: number,        // Border radius (default: 4)
+  padding?: number | [number, number],  // Padding (default: 4), or [vertical, horizontal]
+  hoverBackgroundColor?: string, // Hover background color
+  hoverBorderColor?: string,    // Hover border color
+  hoverBorderWidth?: number,    // Hover border width
+  hoverFontColor?: string,      // Hover text color
+  offsetY?: number,             // Vertical offset from center (negative = above)
+}
+```
+
+**Native bubble styling** — use `shape: 'circle'` to customize the bubble's color and size:
+
+```typescript
+{
+  name: 'Beijing',
+  value: 2150,
+  coordinate: [116.40, 39.90],
+  shape: 'circle',
+  shapeOptions: { backgroundColor: '#ef4444', radius: 12 },
+}
+```
+
+**Pie chart marker** — use `shape: 'pie'` to show category proportions as a mini pie:
+
+```typescript
+{
+  name: 'Shanghai',
+  value: 2400,
+  coordinate: [121.47, 31.23],
+  shape: 'pie',
+  shapeOptions: {
+    radius: 20,
+    slices: [
+      { value: 60, color: '#3b82f6', label: 'Tech' },
+      { value: 25, color: '#10b981', label: 'Finance' },
+      { value: 15, color: '#f59e0b', label: 'Trade' },
+    ],
+    borderColor: '#fff',
+    borderWidth: 1,
+    hoverBorderColor: '#1e40af',
+    hoverBorderWidth: 2,
+  },
+}
+```
+
+**Donut-style pie** — set `innerRadius` to create a donut with optional center text:
+
+```typescript
+{
+  name: 'Tokyo',
+  value: 1800,
+  coordinate: [139.69, 35.68],
+  shape: 'pie',
+  shapeOptions: {
+    radius: 22,
+    innerRadius: 10,
+    innerBackgroundColor: '#fff',
+    centerText: '1.8K',
+    centerFont: { size: 8, color: '#333', weight: 'bold' },
+    slices: [
+      { value: 45, color: '#6366f1', label: 'Services' },
+      { value: 35, color: '#ec4899', label: 'Manufacturing' },
+      { value: 20, color: '#14b8a6', label: 'Other' },
+    ],
+  },
+}
+```
+
+**Custom label** — set `shape` to `'custom'` to replace the bubble with a label:
+
+```typescript
+{
+  name: 'Tokyo',
+  value: 1520,
+  coordinate: [139.69, 35.68],
+  shape: 'custom',
+  shapeOptions: {
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    hoverBackgroundColor: 'rgba(59,130,246,0.9)',
+    text: 'TYO',
+    font: { size: 10, color: '#fff', weight: 'bold' },
+    borderRadius: 6,
+    padding: [2, 6],
+    hoverFontColor: '#fff',
+  },
+}
+```
+
+### RouteOptions
+
+Configure route path visualization for bubble maps:
+
+```typescript
+{
+  displayMode?: 'always' | 'hover' | 'none'  // When to display routes
+}
+```
+
+**Display Modes:**
+
+- `'always'`: Routes are always visible on the map
+- `'hover'`: Routes appear when hovering over a data point
+- `'none'`: Routes are hidden (default)
+
+### Route Configuration
+
+Routes are specified in the `data.routes` array. Each route represents a connection between two geographic locations.
+
+Route endpoints use `CustomShapeOptions` for styling (same options as custom labels), where `icon.src` supports built-in shapes:
+
+```typescript
+{
+  from: {
+    label?: string,        // Origin location label
+    longitude: number,     // Origin longitude
+    latitude: number,      // Origin latitude
+    tooltipHtml?: string,  // HTML content for tooltip on hover
+    shapeOptions?: CustomShapeOptions  // Endpoint styling (see CustomShapeOptions above)
+  },
+  to: {
+    label?: string,        // Destination location label
+    longitude: number,     // Destination longitude
+    latitude: number,      // Destination latitude
+    tooltipHtml?: string,  // HTML content for tooltip on hover
+    shapeOptions?: CustomShapeOptions  // Endpoint styling (same as 'from')
+  },
+  style?: {
+    color?: string,       // Route line color (default: 'rgba(0, 0, 0, 1)')
+    lineWidth?: number,   // Route line width (default: 1.5)
+    dash?: number[]       // Dash pattern, e.g., [5, 5] for dashed line
+  }
+}
+```
+
+**Icon Shape Options (`icon.src`):**
+
+- `'circle'`: Circular marker (filled with `backgroundColor`)
+- `'square'`: Square marker (filled with `backgroundColor`)
+- Image URL: Display custom image (e.g., `'/img/icon.png'`)
+- Base64: Display inline image (e.g., `'data:image/png;base64,...'`)
+- SVG String: Display inline SVG (e.g., `'<svg>...</svg>'`)
+
+**Route endpoint example:**
+
+```typescript
+shapeOptions: {
+  backgroundColor: '#3b82f6',
+  hoverBackgroundColor: '#2563eb',
+  hoverBorderColor: '#fff',
+  hoverBorderWidth: 2,
+  text: 'SFO',
+  font: { color: 'white', size: 11, weight: 'bold' },
+  icon: { src: 'circle', width: 28, height: 28 },
+  hoverFontColor: '#fef08a',
+}
+```
+
+**Advanced Features:**
+
+- **Hover Effects**: Endpoints support `hoverBackgroundColor`, `hoverBorderColor`, `hoverBorderWidth`, and `hoverFontColor` on `CustomShapeOptions` for visual feedback on mouse hover, with automatic pointer cursor
+- **Tooltips**: Hover over route endpoints to display custom HTML tooltip content
+- **Custom Labels**: Overlay text on endpoint markers with customizable fonts
+- **Image Markers**: Use custom icons or images as endpoint markers
+- **Interactive**: Endpoints automatically detect mouse hover via bounding box hit-testing
+
+### LegendOptions
+
+| Mode        | Type                                                                                                  | Default        | Description                   |
+| ----------- | ----------------------------------------------------------------------------------------------------- | -------------- | ----------------------------- |
+| display     | `boolean`                                                                                             | `false`        | toggle legend show            |
+| direction   | `x` \| `y `\| `r  `                                                                                   | `x`            | Direction                     |
+| align       | `left `\| `right`\|`top`\|`bottom`                                                                    | `left`         | Scale text alignment          |
+| position    | `left` \| `top`\| `bottom` \| `right` \| `top-left` \| `top-right` \| `bottom-right` \| `bottom-left` | `bottom-right` | Scale position                |
+| selectable  | `boolean`                                                                                             | `false`        | toggle legend click behavior  |
+| customItems | `{text:string,color:string}[]`                                                                        | `null`         | custom legend label and color |
+
+### Event
+
+#### onPointClick
+
+> Support listening to legend click events and getting the content of the legend.
+
+```
+ document.addEventListener('onPointClick', this.onPointClick as EventListener);
+```
+
+### function
+
+The map chart supports programmatic zoom and navigation controls:
+
+```typescript
+// Zoom in by specified step (default: 0.2)
+chart.zoomIn(step?: number)
+
+// Zoom out by specified step (default: 0.2)
+chart.zoomOut(step?: number)
+
+// Reset zoom to initial state
+chart.resetZoom()
+```
+
+## Examples
+
+### Bubble Map with Custom Styling
+
+```jsx live noInline
+const bubbleOptions = {
+  style: 'bubbleMap',
+  projectionType: 'equalEarth',
+  backgroundColor: {
+    outline: '#fff',
+  },
+  colorMapping: {
+    city1: '#d00',
+    city2: '#ff0',
+  },
+  enableScale: false,
+  pointStyles: {
+    radius: (data) => {
+      if (data.value > 1000) return 15;
+      if (data.value > 500) return 12;
+      if (data.value > 300) return 10;
+      return 7;
+    },
+  },
+  legend: {
+    display: true,
+  },
+};
+
+const BubbleMapExample = () => {
+  const [mapData, setMapData] = React.useState({});
+  const chartRef = React.useRef();
+  const baseUrl = useBaseUrl();
+
+  React.useEffect(() => {
+    let isMounted = true;
+    async function fetchGeoData() {
+      try {
+        const response = await fetch(`${baseUrl}geo-data/world.geo.json`);
+        const geoJSON = await response.json();
+
+        // Major global cities with realistic data (GDP contribution in billions USD)
+        const cities = [
+          { name: 'New York', category: 'city1', value: 1850, coordinate: [-74.006, 40.7128] },
+          { name: 'London', category: 'city1', value: 920, coordinate: [-0.1278, 51.5074] },
+          { name: 'Tokyo', category: 'city1', value: 1520, coordinate: [139.6917, 35.6895] },
+          { name: 'Paris', category: 'city1', value: 680, coordinate: [2.3522, 48.8566] },
+          { name: 'Singapore', category: 'city2', value: 340, coordinate: [103.8198, 1.3521] },
+          { name: 'Hong Kong', category: 'city2', value: 360, coordinate: [114.1694, 22.3193] },
+          { name: 'Shanghai', category: 'city2', value: 780, coordinate: [121.4737, 31.2304] },
+          { name: 'Dubai', category: 'city2', value: 110, coordinate: [55.2708, 25.2048] },
+        ];
+
+        bubbleOptions.geoData = geoJSON.features;
+
+        const data = {
+          points: cities,
+        };
+
+        if (isMounted) setMapData(data);
+      } catch (error) {
+        console.error('Failed to fetch geo data:', error);
+      }
+    }
+
+    fetchGeoData();
+
+    if (chartRef.current) {
+      chartRef.current.options = bubbleOptions;
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  return (
+    <div>
+      <md-chart type="map" data={JSON.stringify(mapData)} ref={chartRef} />
+      <div style={{ marginTop: '10px', display: 'flex', gap: '10px' }}>
+        <button onClick={() => chartRef.current?.chart?.zoomIn()}>Zoom In</button>
+        <button onClick={() => chartRef.current?.chart?.zoomOut()}>Zoom Out</button>
+        <button onClick={() => chartRef.current?.chart?.resetZoom()}>Reset Zoom</button>
+      </div>
+    </div>
+  );
+};
+
+render(<BubbleMapExample />);
+```
+
+### Bubble Map with Labels
+
+This example demonstrates how to use custom labels to replace the default bubble markers:
+
+```jsx live noInline
+const labelOptions = {
+  style: 'bubbleMap',
+  projectionType: 'equalEarth',
+  backgroundColor: {
+    outline: '#f5f5f5',
+  },
+  enableScale: false,
+  pointStyles: {
+    radius: () => 6,
+  },
+  legend: {
+    display: true,
+  },
+};
+
+const LabelExample = () => {
+  const [mapData, setMapData] = React.useState({});
+  const chartRef = React.useRef();
+  const baseUrl = useBaseUrl();
+
+  React.useEffect(() => {
+    let isMounted = true;
+    async function fetchGeoData() {
+      try {
+        const response = await fetch(`${baseUrl}geo-data/world.geo.json`);
+        const geoJSON = await response.json();
+
+        const pinSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`;
+        const starSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        const starHoverSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+
+        const cities = [
+          // Text label with hover effect
+          {
+            name: 'New York',
+            category: 'hub',
+            value: 1850,
+            coordinate: [-74.006, 40.7128],
+            shape: 'custom',
+            shapeOptions: {
+              backgroundColor: 'rgba(30, 64, 175, 0.9)',
+              hoverBackgroundColor: 'rgba(59, 130, 246, 1)',
+              text: 'NYC',
+              font: { size: 11, color: '#fff', weight: 'bold' },
+              borderRadius: 6,
+              padding: [4, 10],
+            },
+          },
+          // SVG icon + text with hover
+          {
+            name: 'London',
+            category: 'hub',
+            value: 920,
+            coordinate: [-0.1278, 51.5074],
+            shape: 'custom',
+            shapeOptions: {
+              backgroundColor: 'rgba(5, 150, 105, 0.9)',
+              hoverBackgroundColor: 'rgba(16, 185, 129, 1)',
+              text: 'LHR',
+              font: { size: 10, color: '#fff', weight: 'bold' },
+              icon: { src: pinSvg, width: 14, height: 14 },
+              borderRadius: 10,
+              padding: [4, 8],
+            },
+          },
+          // Icon-only with hoverIcon
+          {
+            name: 'Tokyo',
+            category: 'hub',
+            value: 1520,
+            coordinate: [139.6917, 35.6895],
+            shape: 'custom',
+            shapeOptions: {
+              backgroundColor: 'rgba(0, 0, 0, 0.7)',
+              hoverBackgroundColor: 'rgba(245, 158, 11, 0.9)',
+              icon: { src: starSvg, width: 18, height: 18 },
+              hoverIcon: { src: starHoverSvg, width: 22, height: 22 },
+              borderRadius: 12,
+              padding: 5,
+            },
+          },
+          // Border style with hover color change
+          {
+            name: 'Singapore',
+            category: 'hub',
+            value: 340,
+            coordinate: [103.8198, 1.3521],
+            shape: 'custom',
+            shapeOptions: {
+              backgroundColor: '#ede9fe',
+              borderColor: '#8b5cf6',
+              borderWidth: 1,
+              hoverBackgroundColor: '#8b5cf6',
+              hoverBorderColor: '#6d28d9',
+              hoverBorderWidth: 2,
+              text: 'SIN',
+              font: { size: 10, color: '#7c3aed' },
+              borderRadius: 4,
+              padding: [3, 8],
+              hoverFontColor: '#fff',
+            },
+          },
+          // Plain text with hover background appearing
+          {
+            name: 'Dubai',
+            category: 'hub',
+            value: 280,
+            coordinate: [55.2708, 25.2048],
+            shape: 'custom',
+            shapeOptions: {
+              hoverBackgroundColor: 'rgba(239, 68, 68, 0.9)',
+              text: 'DXB',
+              font: { size: 10, color: '#dc2626', weight: 'bold' },
+              hoverFontColor: '#fff',
+            },
+          },
+        ];
+
+        labelOptions.geoData = geoJSON.features;
+
+        if (isMounted) setMapData({ points: cities });
+      } catch (error) {
+        console.error('Failed to fetch geo data:', error);
+      }
+    }
+
+    fetchGeoData();
+
+    if (chartRef.current) {
+      chartRef.current.options = labelOptions;
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  return (
+    <div>
+      <md-chart type="map" data={JSON.stringify(mapData)} ref={chartRef} />
+    </div>
+  );
+};
+
+render(<LabelExample />);
+```
+
+### Bubble Map with Pie Markers
+
+This example demonstrates how to use `shape: 'pie'` to display mini pie charts on the map, showing category proportions for each city. Hover over a pie marker to see a tooltip with detailed slice data (label, value, percentage). Supports full pie and donut styles.
+
+```jsx live noInline
+const pieOptions = {
+  style: 'bubbleMap',
+  projectionType: 'equalEarth',
+  backgroundColor: {
+    outline: '#f8fafc',
+  },
+  enableScale: false,
+  pointStyles: {
+    radius: () => 1,
+  },
+  legend: {
+    display: true,
+    customItems: [
+      { text: 'Tech', color: '#3b82f6' },
+      { text: 'Finance', color: '#10b981' },
+      { text: 'Trade', color: '#f59e0b' },
+      { text: 'Tourism', color: '#ec4899' },
+    ],
+  },
+};
+
+const PieExample = () => {
+  const [mapData, setMapData] = React.useState({});
+  const chartRef = React.useRef();
+  const baseUrl = useBaseUrl();
+
+  React.useEffect(() => {
+    let isMounted = true;
+    async function fetchGeoData() {
+      try {
+        const response = await fetch(`${baseUrl}geo-data/world.geo.json`);
+        const geoJSON = await response.json();
+
+        const cities = [
+          // Full pie — San Francisco (Tech-heavy)
+          {
+            name: 'San Francisco',
+            category: 'hub',
+            value: 890,
+            coordinate: [-122.4194, 37.7749],
+            shape: 'pie',
+            shapeOptions: {
+              radius: 22,
+              slices: [
+                { value: 55, color: '#3b82f6', label: 'Tech' },
+                { value: 20, color: '#10b981', label: 'Finance' },
+                { value: 10, color: '#f59e0b', label: 'Trade' },
+                { value: 15, color: '#ec4899', label: 'Tourism' },
+              ],
+              borderColor: '#fff',
+              borderWidth: 1,
+              hoverBorderColor: '#1e3a5f',
+              hoverBorderWidth: 2,
+            },
+          },
+          // Donut — New York (Finance-heavy)
+          {
+            name: 'New York',
+            category: 'hub',
+            value: 1850,
+            coordinate: [-74.006, 40.7128],
+            shape: 'pie',
+            shapeOptions: {
+              radius: 26,
+              innerRadius: 12,
+              innerBackgroundColor: '#ffffff',
+              centerText: '1.8K',
+              centerFont: { size: 8, color: '#374151', weight: 'bold' },
+              hoverCenterFontColor: '#1e40af',
+              slices: [
+                { value: 25, color: '#3b82f6', label: 'Tech' },
+                { value: 45, color: '#10b981', label: 'Finance' },
+                { value: 20, color: '#f59e0b', label: 'Trade' },
+                { value: 10, color: '#ec4899', label: 'Tourism' },
+              ],
+              borderColor: '#fff',
+              borderWidth: 1,
+              hoverBorderColor: '#065f46',
+              hoverBorderWidth: 2,
+            },
+          },
+          // Full pie — London (balanced)
+          {
+            name: 'London',
+            category: 'hub',
+            value: 920,
+            coordinate: [-0.1278, 51.5074],
+            shape: 'pie',
+            shapeOptions: {
+              radius: 20,
+              slices: [
+                { value: 30, color: '#3b82f6', label: 'Tech' },
+                { value: 35, color: '#10b981', label: 'Finance' },
+                { value: 15, color: '#f59e0b', label: 'Trade' },
+                { value: 20, color: '#ec4899', label: 'Tourism' },
+              ],
+              borderColor: '#fff',
+              borderWidth: 1,
+              hoverBorderColor: '#1e3a5f',
+              hoverBorderWidth: 2,
+            },
+          },
+          // Donut — Dubai (Trade & Tourism)
+          {
+            name: 'Dubai',
+            category: 'hub',
+            value: 860,
+            coordinate: [55.2708, 25.2048],
+            shape: 'pie',
+            shapeOptions: {
+              radius: 20,
+              innerRadius: 8,
+              innerBackgroundColor: '#fff',
+              centerText: '860',
+              centerFont: { size: 7, color: '#374151', weight: 'bold' },
+              slices: [
+                { value: 10, color: '#3b82f6', label: 'Tech' },
+                { value: 15, color: '#10b981', label: 'Finance' },
+                { value: 35, color: '#f59e0b', label: 'Trade' },
+                { value: 40, color: '#ec4899', label: 'Tourism' },
+              ],
+              borderColor: '#fff',
+              borderWidth: 1,
+              hoverBorderColor: '#92400e',
+              hoverBorderWidth: 2,
+            },
+          },
+          // Full pie — Tokyo (Tech & Finance)
+          {
+            name: 'Tokyo',
+            category: 'hub',
+            value: 1520,
+            coordinate: [139.6917, 35.6895],
+            shape: 'pie',
+            shapeOptions: {
+              radius: 24,
+              slices: [
+                { value: 40, color: '#3b82f6', label: 'Tech' },
+                { value: 35, color: '#10b981', label: 'Finance' },
+                { value: 15, color: '#f59e0b', label: 'Trade' },
+                { value: 10, color: '#ec4899', label: 'Tourism' },
+              ],
+              borderColor: '#fff',
+              borderWidth: 1,
+              hoverBorderColor: '#1e3a5f',
+              hoverBorderWidth: 2,
+            },
+          },
+          // Donut — Singapore (Trade hub)
+          {
+            name: 'Singapore',
+            category: 'hub',
+            value: 340,
+            coordinate: [103.8198, 1.3521],
+            shape: 'pie',
+            shapeOptions: {
+              radius: 18,
+              innerRadius: 7,
+              innerBackgroundColor: '#fff',
+              centerText: '340',
+              centerFont: { size: 7, color: '#374151' },
+              slices: [
+                { value: 20, color: '#3b82f6', label: 'Tech' },
+                { value: 25, color: '#10b981', label: 'Finance' },
+                { value: 40, color: '#f59e0b', label: 'Trade' },
+                { value: 15, color: '#ec4899', label: 'Tourism' },
+              ],
+              borderColor: '#fff',
+              borderWidth: 1,
+              hoverBorderColor: '#92400e',
+              hoverBorderWidth: 2,
+            },
+          },
+        ];
+
+        pieOptions.geoData = geoJSON.features;
+
+        if (isMounted) setMapData({ points: cities });
+      } catch (error) {
+        console.error('Failed to fetch geo data:', error);
+      }
+    }
+
+    fetchGeoData();
+
+    if (chartRef.current) {
+      chartRef.current.options = pieOptions;
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  return (
+    <div>
+      <md-chart type="map" data={JSON.stringify(mapData)} ref={chartRef} />
+    </div>
+  );
+};
+
+render(<PieExample />);
+```
+
+### Route Visualization Example
+
+This example demonstrates how to display route paths between locations on a bubble map:
+
+```jsx live noInline
+const advancedRouteOptions = {
+  style: 'bubbleMap',
+  projectionType: 'equalEarth',
+  backgroundColor: {
+    outline: '#fff',
+  },
+  enableScale: false,
+  routeOption: {
+    displayMode: 'always',
+  },
+  legend: {
+    display: false,
+  },
+};
+
+const AdvancedRouteExample = () => {
+  const [mapData, setMapData] = React.useState({});
+  const chartRef = React.useRef();
+  const baseUrl = useBaseUrl();
+
+  React.useEffect(() => {
+    let isMounted = true;
+    async function fetchGeoData() {
+      try {
+        const response = await fetch(`${baseUrl}geo-data/world.geo.json`);
+        const geoJSON = await response.json();
+
+        // Global flight network - major aviation hubs
+        const cities = [
+          { name: 'San Francisco', category: 'Tech Hub', value: 890, coordinate: [-122.4194, 37.7749] },
+          { name: 'New York', category: 'Financial Hub', value: 1850, coordinate: [-74.006, 40.7128] },
+          { name: 'London', category: 'European Hub', value: 920, coordinate: [-0.1278, 51.5074] },
+          { name: 'Dubai', category: 'Middle East Hub', value: 860, coordinate: [55.2708, 25.2048] },
+          { name: 'Tokyo', category: 'Asia Hub', value: 1200, coordinate: [139.6917, 35.6895] },
+        ];
+
+        // SVG icons for airport markers
+        const planeSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="red"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0011.5 2 1.5 1.5 0 0010 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
+        const planeHoverSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fbbf24"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0011.5 2 1.5 1.5 0 0010 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
+        const starSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+        const starHoverSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+
+        // Major international flight routes with realistic passenger traffic (thousands/year)
+        const routes = [
+          {
+            from: {
+              longitude: -122.4194,
+              latitude: 37.7749,
+              tooltipHtml: '<strong>San Francisco</strong><br/>Tech Hub<br/>Annual Traffic: 890K',
+              shapeOptions: {
+                backgroundColor: '#3b82f6',
+                hoverBackgroundColor: '#2563eb',
+                hoverBorderColor: '#fff',
+                hoverBorderWidth: 2,
+                text: 'SFO',
+                font: { color: 'white', size: 11, weight: 'bold' },
+                icon: { src: 'circle', width: 28, height: 28 },
+              },
+            },
+            to: {
+              longitude: -74.006,
+              latitude: 40.7128,
+              tooltipHtml: '<strong>New York (JFK)</strong><br/>Financial Hub<br/>Annual Traffic: 1.85M',
+              shapeOptions: {
+                backgroundColor: '#10b981',
+                hoverBackgroundColor: '#059669',
+                hoverBorderColor: '#fff',
+                hoverBorderWidth: 2,
+                text: 'JFK',
+                font: { size: 11, color: '#FFFFFF', weight: 'bold' },
+                icon: { src: 'square', width: 30, height: 30 },
+              },
+            },
+            style: { color: '#3b82f6', lineWidth: 2.5 },
+          },
+          {
+            from: {
+              longitude: -74.006,
+              latitude: 40.7128,
+              tooltipHtml: '<strong>New York (JFK)</strong><br/>Financial Hub<br/>Annual Traffic: 1.85M',
+              shapeOptions: {
+                backgroundColor: '#10b981',
+                hoverBackgroundColor: '#059669',
+                hoverBorderColor: '#fff',
+                hoverBorderWidth: 2,
+                text: 'JFK',
+                font: { size: 11, color: '#FFFFFF', weight: 'bold' },
+                icon: { src: 'square', width: 30, height: 30 },
+              },
+            },
+            to: {
+              longitude: -0.1278,
+              latitude: 51.5074,
+              tooltipHtml: '<strong>London (LHR)</strong><br/>European Hub<br/>Annual Traffic: 920K',
+              shapeOptions: {
+                backgroundColor: '#f59e0b',
+                hoverBackgroundColor: '#d97706',
+                hoverBorderColor: '#fff',
+                hoverBorderWidth: 2,
+                text: 'LHR',
+                font: { size: 11, color: '#FFFFFF', weight: 'bold' },
+                icon: { src: 'circle', width: 28, height: 28 },
+              },
+            },
+            style: { color: '#10b981', lineWidth: 2.5, dash: [8, 4] },
+          },
+          {
+            from: {
+              longitude: -0.1278,
+              latitude: 51.5074,
+              tooltipHtml: '<strong>London (LHR)</strong><br/>European Hub<br/>Annual Traffic: 920K',
+              shapeOptions: {
+                backgroundColor: '#f59e0b',
+                hoverBackgroundColor: '#d97706',
+                hoverBorderColor: '#fff',
+                hoverBorderWidth: 2,
+                text: 'LHR',
+                font: { size: 11, color: '#FFFFFF', weight: 'bold' },
+                icon: { src: 'circle', width: 28, height: 28 },
+              },
+            },
+            to: {
+              longitude: 55.2708,
+              latitude: 25.2048,
+              tooltipHtml: '<strong>Dubai (DXB)</strong><br/>Middle East Hub<br/>Annual Traffic: 860K',
+              shapeOptions: {
+                icon: { src: planeSvg, width: 28, height: 28 },
+                hoverIcon: { src: planeHoverSvg, width: 32, height: 32 },
+              },
+            },
+            style: { color: '#f59e0b', lineWidth: 2, dash: [4, 4] },
+          },
+          {
+            from: {
+              longitude: 55.2708,
+              latitude: 25.2048,
+              tooltipHtml: '<strong>Dubai (DXB)</strong><br/>Middle East Hub<br/>Annual Traffic: 860K',
+              shapeOptions: {
+                icon: { src: planeSvg, width: 28, height: 28 },
+                hoverIcon: { src: planeHoverSvg, width: 32, height: 32 },
+              },
+            },
+            to: {
+              longitude: 139.6917,
+              latitude: 35.6895,
+              tooltipHtml: '<strong>Tokyo (NRT)</strong><br/>Asia Hub<br/>Annual Traffic: 1.2M',
+              shapeOptions: {
+                backgroundColor: '#8b5cf6',
+                hoverBackgroundColor: '#7c3aed',
+                hoverBorderColor: '#fff',
+                hoverBorderWidth: 2,
+                icon: { src: starSvg, width: 26, height: 26 },
+                hoverIcon: { src: starHoverSvg, width: 30, height: 30 },
+              },
+            },
+            style: { color: '#8b5cf6', lineWidth: 2 },
+          },
+        ];
+
+        advancedRouteOptions.geoData = geoJSON.features;
+
+        const data = {
+          points: [],
+          routes: routes,
+        };
+
+        if (isMounted) setMapData(data);
+      } catch (error) {
+        console.error('Failed to fetch geo data:', error);
+      }
+    }
+
+    fetchGeoData();
+
+    if (chartRef.current) {
+      chartRef.current.options = advancedRouteOptions;
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  return (
+    <div>
+      <md-chart type="map" data={JSON.stringify(mapData)} ref={chartRef} />
+    </div>
+  );
+};
+
+render(<AdvancedRouteExample />);
+```

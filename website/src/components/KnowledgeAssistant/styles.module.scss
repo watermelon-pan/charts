@@ -1,0 +1,287 @@
+.knowledgeAssistant {
+  --assistant-primary: #0b6fbd;
+  --assistant-primary-hover: #075d9f;
+  --assistant-surface: #ffffff;
+  --assistant-border: #d9e2ec;
+  --assistant-text: #172b4d;
+  --assistant-text-muted: #5e6c84;
+}
+
+.launchButton {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ifm-color-content-inverse);
+  background: var(--ifm-color-primary);
+  box-shadow:
+    0 12px 28px color-mix(in srgb, var(--ifm-color-primary) 28%, transparent),
+    0 3px 8px color-mix(in srgb, var(--ifm-color-primary-darkest) 20%, transparent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.launchButton:hover {
+  transform: translateY(-2px);
+  background: var(--ifm-color-primary-dark);
+  box-shadow:
+    0 16px 32px color-mix(in srgb, var(--ifm-color-primary) 32%, transparent),
+    0 4px 10px color-mix(in srgb, var(--ifm-color-primary-darkest) 22%, transparent);
+}
+
+.launchButton:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ifm-color-primary) 35%, transparent);
+  outline-offset: 3px;
+}
+
+.closeButton:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--assistant-primary) 35%, transparent);
+  outline-offset: 3px;
+}
+
+.launchButton svg,
+.headerIcon svg {
+  width: 25px;
+  height: 25px;
+  fill: currentColor;
+}
+
+.dialog {
+  position: fixed;
+  inset: auto 24px 96px auto;
+  width: min(560px, calc(100vw - 32px));
+  height: min(740px, calc(100dvh - 112px));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--assistant-border);
+  border-radius: 20px;
+  color: var(--assistant-text);
+  background: var(--assistant-surface);
+  box-shadow:
+    0 24px 72px rgba(9, 30, 66, 0.28),
+    0 8px 24px rgba(9, 30, 66, 0.18);
+}
+
+.dialog[open] {
+  display: block;
+  animation: dialog-enter 180ms ease-out;
+}
+
+.dialog::backdrop {
+  background: rgba(9, 30, 66, 0.28);
+  backdrop-filter: blur(2px);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 74px;
+  padding: 12px 14px 12px 18px;
+  border-bottom: 1px solid var(--assistant-border);
+  background: linear-gradient(135deg, #f8fbff 0%, #eef7ff 100%);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.identity h2,
+.identity p {
+  margin: 0;
+}
+
+.identity h2 {
+  color: var(--assistant-text);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.identity p {
+  margin-top: 2px;
+  color: var(--assistant-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.headerIcon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1488db, #07558f);
+  box-shadow: 0 5px 12px rgba(11, 111, 189, 0.24);
+}
+
+.closeButton {
+  display: grid;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: var(--assistant-text-muted);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.65rem;
+  line-height: 1;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.closeButton:hover {
+  color: var(--assistant-text);
+  background: rgba(11, 111, 189, 0.09);
+}
+
+.chatContainer {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #f6f8fb;
+}
+
+// <i-chat> derives every component token from these 12 base tokens, so only the base
+// set plus genuinely custom values below need to be declared.
+.chatContainer i-chat {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  --chat-bg: #f6f8fb;
+  --chat-surface: #ffffff;
+  --chat-surface-alt: #eef2f7;
+  --chat-border: var(--assistant-border);
+  --chat-text: var(--assistant-text);
+  --chat-text-secondary: var(--assistant-text-muted);
+  --chat-text-muted: #8493a8;
+  --chat-primary: var(--assistant-primary);
+  --chat-primary-light: #e1effb;
+  --chat-error: #d64545;
+  --chat-success: #2f9e63;
+  --chat-warning: #c77700;
+  --chat-primary-hover: var(--assistant-primary-hover);
+  --chat-avatar-assistant-bg: #dcefff;
+  --chat-avatar-assistant-text: #07558f;
+  --chat-avatar-user-bg: #e9eef5;
+  --chat-avatar-user-text: #344563;
+  --chat-footer-padding: 0 14px 14px;
+  --chat-message-max-width: 88%;
+}
+
+[data-theme='dark'] .knowledgeAssistant {
+  --assistant-primary: #3f9ae5;
+  --assistant-primary-hover: #62aeec;
+  --assistant-surface: #17202d;
+  --assistant-border: #334155;
+  --assistant-text: #e8eef7;
+  --assistant-text-muted: #a9b7ca;
+}
+
+[data-theme='dark'] .header {
+  background: linear-gradient(135deg, #1d2a3a 0%, #17202d 100%);
+}
+
+[data-theme='dark'] .chatContainer {
+  background: #111827;
+}
+
+[data-theme='dark'] .chatContainer i-chat {
+  --chat-bg: #111827;
+  --chat-surface: #1f2937;
+  --chat-surface-alt: #273246;
+  --chat-text-muted: #8595ab;
+  --chat-primary-light: rgba(63, 154, 229, 0.18);
+  --chat-error: #f0777a;
+  --chat-success: #57bd85;
+  --chat-warning: #e2a33c;
+  --chat-code-bg: #0f172a;
+  --chat-avatar-assistant-bg: #173b58;
+  --chat-avatar-assistant-text: #b8ddfa;
+  --chat-avatar-user-bg: #2d3748;
+  --chat-avatar-user-text: #d9e2ec;
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .launchButton {
+    right: 16px;
+    bottom: 16px;
+    width: 56px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .launchLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .dialog {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: min(82dvh, 680px);
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open],
+  .launchButton {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,158 @@
+---
+sidebar_position: 1002
+keywords:
+  - chart events
+  - chart state
+  - selection
+  - 图表事件
+---
+
+# Events and Controlled State
+
+Charts expose option callbacks, DOM-compatible interaction events, and an imperative `onEvent()` API. The
+`<md-chart>` component also accepts controlled selection state through its `states` property.
+
+## Choose an event mechanism
+
+Use option callbacks when the behavior belongs to the chart configuration:
+
+```javascript
+chartElement.options = {
+  onReady: handleChartReady,
+  onRender: (chartEvent) => {
+    recordRenderCount(chartEvent.context?.data.count);
+  },
+  legend: {
+    selectable: true,
+    onItemClick: (chartEvent) => {
+      synchronizeLegendItem(chartEvent.context?.data);
+    },
+  },
+};
+```
+
+Use DOM events for user interactions when the host framework works naturally with `addEventListener()`:
+
+```javascript
+const onLegendItemClick = (chartEvent) => {
+  synchronizeLegendItem(chartEvent.context?.data);
+};
+
+chartElement.addEventListener('legendItemClick', onLegendItemClick);
+
+// Remove the listener when the host component is destroyed.
+chartElement.removeEventListener('legendItemClick', onLegendItemClick);
+```
+
+Use `onEvent()` for queued lifecycle and performance events after the chart instance exists:
+
+```javascript
+await chartElement.updateComplete;
+
+chartElement.onEvent('render', (chartEvent) => {
+  recordRenderCount(chartEvent.context?.data.count);
+});
+```
+
+The callback functions above must be assigned through JavaScript properties. JSON attributes cannot contain
+functions.
+
+## Event payload
+
+Library events use `ChartEvent<TData>`. The payload is available through `event.context`:
+
+```typescript
+interface EventContext<TData> {
+  data: TData;
+  chart: Chart;
+  event?: Event;
+}
+```
+
+Call `event.getData()` when only the normalized payload is needed.
+
+## Common events
+
+| Event                | Typical source                    | Primary payload                    |
+| -------------------- | --------------------------------- | ---------------------------------- |
+| `ready`              | First completed chart render      | No data payload                    |
+| `render`             | Completed render                  | `{ count: number }`                |
+| `performanceTrack`   | Performance plugin                | `{ key, value, count }`            |
+| `legendItemClick`    | Legend interaction                | `LegendItem`                       |
+| `tooltipClick`       | Tooltip interaction               | `TooltipContext`                   |
+| `pointsActive`       | Active XY category                | `CategoryElements`                 |
+| `categoryLabelClick` | Selectable XY label               | Selected label context             |
+| `segmentItemClick`   | Selectable XY or progress segment | Chart-specific selection data      |
+| `mapPointClick`      | Map point or feature click        | Feature, point, or selected labels |
+
+Enable performance tracking with `options.enablePerformance` before subscribing to `performanceTrack`. See
+[Performance Tracking](/docs/tutorials/advanced/performance).
+
+Some features expose both a callback and an event. Map point clicks use `options.onPointClick` when that callback is
+provided; otherwise the chart dispatches `mapPointClick`.
+
+## Controlled selection state
+
+Assign `states` when application state should control selected legends, labels, or XY segments:
+
+```javascript
+chartElement.states = {
+  selectedLegends: [
+    {
+      text: 'Revenue',
+      selected: true,
+    },
+  ],
+  selectedLabels: ['Jan', 'Feb'],
+  selectedSegments: [
+    {
+      category: 'Jan',
+      series: ['Revenue'],
+    },
+  ],
+};
+```
+
+The fields are:
+
+- `selectedLegends`: legend entries identified primarily by `text`;
+- `selectedLabels`: selected category labels;
+- `selectedSegments`: category and series combinations for selectable XY charts.
+
+Use an empty array to clear a controlled selection. Leave a field undefined when the chart should preserve or restore
+its internal state for that selection dimension.
+
+Always assign a new `states` object after application state changes:
+
+```javascript
+chartElement.states = {
+  ...chartElement.states,
+  selectedLabels: [...nextSelectedLabels],
+};
+```
+
+## Enabling selection
+
+Legend selection requires:
+
+```javascript
+chartElement.options = {
+  legend: {
+    selectable: true,
+  },
+};
+```
+
+XY label and segment selection are chart-specific. Review the selected chart's options before passing
+`selectedLabels` or `selectedSegments`; unsupported selection state does not add selection behavior by itself.
+
+## Lifecycle guidance
+
+- Register DOM listeners once and remove them when the host component disconnects.
+- Assign options before relying on `onReady`, because the callback runs on the first render.
+- Replace state objects instead of mutating nested arrays in place.
+- Use `onRender` for lifecycle notification, not for expensive data transformation.
+- Use `forceUpdate()` only when a full chart rebuild is necessary.
+
+For property-update problems, see
+[Component Data and Updates](/docs/examples/troubleshooting/component-data-and-updates).

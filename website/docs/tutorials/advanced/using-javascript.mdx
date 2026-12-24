@@ -1,0 +1,34 @@
+---
+sidebar_position: 2000
+---
+
+# Create using JavaScript
+
+We also provide the javascript function `createChart(canvasElement, type, data, options)` to create a chart. 
+
+ - canvasElement: The canvas html element
+ - type: [ChartType](/docs/api/enumerations/ChartType)
+ - data: The data for the chart
+ - options: [ChartOptions](/docs/api/interfaces/ChartOptions)
+
+```jsx live noInline
+const data = sampleData.pie;
+
+const Example = () => {
+  const myRef = useRef(null);
+
+  React.useEffect(() => {
+    const elem = myRef.current;
+    md.createChart(elem, 'pie', data);
+    
+    return () => {};
+  }, []);
+
+
+  return (
+    <canvas ref={myRef}>Hi</canvas>
+  );
+};
+
+render(<Example />);
+```

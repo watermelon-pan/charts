@@ -1,0 +1,106 @@
+# Column Chart
+
+```example column
+///data
+[
+    {
+      Assigned: 1561,
+      Total: 9385,
+      Used: 435,
+      date: '2025-07-14',
+    },
+    {
+      Assigned: 1563,
+      Total: 9535,
+      Used: 473,
+      date: '2025-07-21',
+    },
+    {
+      Assigned: 1565,
+      Total: 9735,
+      Used: 421,
+      date: '2025-07-28',
+    },
+    {
+      Assigned: 1566,
+      Total: 9845,
+      Used: 406,
+      date: '2025-08-04',
+    },
+    {
+      Assigned: 1586,
+      Total: 10245,
+      Used: 454,
+      date: '2025-08-11',
+    },
+    {
+      Assigned: 1596,
+      Total: 10445,
+      Used: 570,
+      date: '2025-08-18',
+    },
+    {
+      Assigned: 1595,
+      Total: 10445,
+      Used: 453,
+      date: '2025-08-25',
+    },
+  ],
+
+  ///options
+ {
+  categoryAxis:{
+    gridDisplay: false,
+    dataKey:'date',
+    callback:(tickValue,index,ticks) => {
+      const dates = tickValue.split('-');
+      return dates[1] + '/' + dates[2];
+    },
+  },
+  valueAxes: [{
+    gridDisplay: false,
+    title:'Licenses'
+  }],
+  colorMapping: {
+    Used: '#535573',
+    Total: '#8C91BD',
+    Assigned: '#CED2ED',
+  },
+  seriesOptions:{
+    styleMapping: {
+      Total: { order: 0, },
+      Assigned: { order: 1, },
+      Used: { order: 2, },
+    },
+    maxBarThickness: 20,
+    barCompactness: 1,
+    categoryCompactness: 0.5
+  },
+  tooltip: {
+    appendToBody: true,
+    customHtml: (data) => {
+      let html = `<div style="width: 220px;padding: 4px 0;font-size: 12px;min-inline-size: 120px;">`;
+      html += `<div style="font-weight: 600;font-size: 14px;margin-block-end: 4px;">${data.items[0].category} - ${data.items[0].category}</div>`;
+      html += `<div style="font-size:0.87rem;">License distribution trend</div>`
+      const total = data.items.find(item => item.label === 'Total').value;
+      data.items.forEach((item) => {
+        html += `<div style="display: table-row;align-items: center;justify-content: space-between;">
+            <span style="display: table-cell;padding-block: 2px;padding-inline-end: 16px;">
+              ${
+                item.backgroundColor
+                  ? `<span style="display: inline-block;border-radius: 2px;inline-size: 0.8rem;block-size: 0.8rem;background: ${item.backgroundColor};"></span>`
+                  : ``
+              }
+              ${item.label} licenses:
+            </span>
+            <span>${item.value} (${Math.round((item.value/total )*100)}%)</span>
+          </div>`;
+      });
+      return html;
+    },
+  },
+}
+
+///style
+width: 900px; height: 300px;
+```

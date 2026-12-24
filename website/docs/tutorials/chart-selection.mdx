@@ -1,0 +1,80 @@
+---
+sidebar_position: 3
+keywords:
+  - chart selection
+  - choose a chart
+  - 图表选择
+---
+
+# Choose a Chart
+
+Choose a chart according to the question the visualization needs to answer. The runtime-supported chart types are
+registered in `SUPPORTED_CHARTS`; an enum value alone does not guarantee that a chart implementation is available.
+
+## Quick selection
+
+| Goal                                               | Recommended chart                             | Why                                               |
+| -------------------------------------------------- | --------------------------------------------- | ------------------------------------------------- |
+| Compare categories with long labels                | [Bar](/docs/tutorials/charts/bar)             | Horizontal bars leave more room for labels        |
+| Compare categories in a familiar vertical layout   | [Column](/docs/tutorials/charts/column)       | Vertical bars make category comparison direct     |
+| Show a trend over an ordered or time-based axis    | [Line](/docs/tutorials/charts/line)           | Emphasizes direction and rate of change           |
+| Show a trend and its accumulated magnitude         | [Area](/docs/tutorials/charts/area)           | Adds filled area to line behavior                 |
+| Compare a measured band or filled range            | [Range](/docs/tutorials/charts/range)         | Fills the region represented by the final dataset |
+| Compare bars and a trend in one XY view            | [Mixed](/docs/tutorials/charts/mixed)         | Assigns different series types in one chart       |
+| Show part-to-whole composition with few categories | [Pie](/docs/tutorials/charts/pie)             | Encodes proportion by arc size                    |
+| Show part-to-whole composition with center content | [Donut](/docs/tutorials/charts/donut)         | Adds a center cutout and optional center labels   |
+| Show compact trend context in a table or card      | [Sparkline](/docs/tutorials/charts/sparkline) | Hides axes and legend by default                  |
+| Show continuously appended XY data                 | [Streaming](/docs/tutorials/charts/streaming) | Supports interval callbacks and `pushData()`      |
+| Show completion against a target                   | [Progress](/docs/tutorials/charts/progress)   | Supports linear and radial progress variants      |
+| Plot geographic points, regions, or routes         | [Map](/docs/tutorials/charts/map)             | Supports geographic data, points, and routes      |
+| Show a single value on a scale                     | [Gauge](/docs/tutorials/charts/gauge)         | Displays a value against named ranges             |
+
+:::caution Experimental gauge
+
+Gauge is registered at runtime, but its current tutorial marks it as work in progress. Confirm that its current
+behavior satisfies the application before using it in production.
+
+:::
+
+## Bar or column
+
+Use a bar chart when labels are long, there are many categories, or horizontal ranking is easier to scan. Use a column
+chart when category labels are short and vertical comparison is the familiar convention. Both reuse XY data, axes,
+legend, tooltip, thresholds, and selection behavior.
+
+## Line, area, or range
+
+Use line for the trend itself. Use area when the filled magnitude matters. Use range when the data represents a band
+or interval rather than a single series. These chart types share the line and XY option families, so the final choice
+is mainly semantic and visual.
+
+## Pie, donut, or progress
+
+Use pie or donut for composition, where values form meaningful parts of a whole. Keep the category count small enough
+to compare arcs reliably. Use progress when each value is measured against a target or maximum. Donut center labels
+are presentational; they do not turn composition data into progress data.
+
+## Line or streaming
+
+Use a regular line chart when the complete dataset is available and changes can replace the chart data. Use streaming
+when new rows arrive over time and should be appended with `intervalCallback` or `pushData()`. Streaming manages a
+moving XY window and should not be selected only to animate a static dataset.
+
+## Map or a non-geographic chart
+
+Use a map only when geographic position or routes contribute meaning. If users mainly need to compare values by
+category, a bar or column chart is usually easier to read and more accessible.
+
+## Supported runtime types
+
+The current runtime registry supports:
+
+```text
+area, bar, column, donut, gauge, line, map, pie,
+progress, range, sparkline, streaming
+```
+
+Mixed bar/line charts are configured through per-series options and are not a separate runtime chart type.
+
+After choosing a chart, review [Data Formats](/docs/tutorials/data-formats) and the chart-specific tutorial before
+building the final options.

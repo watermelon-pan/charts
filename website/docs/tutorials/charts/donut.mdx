@@ -1,0 +1,144 @@
+---
+sidebar_position: 111
+---
+
+import { useEffect, useRef } from 'react';
+
+# Donut Chart
+
+Donut chart is a commonly used data visualization tool, often used to show the relative proportions between different categories or parts.
+
+It is a circular chart, similar to a pie chart, but unlike a pie chart, a donut chart has a hollow in the middle that can be used to display additional information, making the chart more information dense.
+
+```jsx live
+function showComponent() {
+  const data = sampleData.moreDonut;
+  const options = {
+    valueUnit: 'mins',
+    centerLabels: [{}, { text: 'Total' }],
+  };
+
+  return (
+    <md-chart
+      type="donut"
+      data={JSON.stringify(data)}
+      style={{ width: '600px', height: '200px' }}
+      options={JSON.stringify(options)}
+    ></md-chart>
+  );
+}
+```
+
+---
+
+## Options Defaults
+
+> If `legend.selectable` is set to true, the default click behavior of chart legend will be disabled.
+
+```jsx live
+function showComponent() {
+  const data = [sampleData.donut];
+  const options = {
+    innerRadius: '80%',
+    legend: {
+      selectable: true,
+    },
+  };
+  const states = {
+    selectedLegendItems: [
+      {
+        text: 'Jordan',
+        selected: true,
+      },
+      {
+        text: 'Switzerland',
+        selected: true,
+      },
+    ],
+  };
+
+  const handleLegendClick = ($event) => {
+    alert(JSON.stringify($event.detail.selectedItem));
+  };
+
+  const pieRef = useRef(null);
+  useEffect(() => {
+    const pieElement = pieRef.current;
+    pieElement.addEventListener('onItemClick', handleLegendClick);
+
+    return () => {
+      pieElement.removeEventListener('onItemClick', handleLegendClick);
+    };
+  }, []);
+
+  return (
+    <md-chart
+      type="donut"
+      ref={pieRef}
+      data={JSON.stringify(data)}
+      options={JSON.stringify(options)}
+      states={JSON.stringify(states)}
+    ></md-chart>
+  );
+}
+```
+
+---
+
+## Type
+
+`type = donut`
+
+---
+
+## Data
+
+The data supports the following multiple data formats:
+
+| Mode                  | Type                                 | Example                                                         |
+| --------------------- | ------------------------------------ | --------------------------------------------------------------- |
+| Two-dimensional array | `unknown[][]`                        | `[['Year','Things'],['2004',1000]]`                             |
+| Array                 | `Record<string, string \| number>[]` | `[{"Year":"2004","Things":1000},{"Year":"2005","Things":1170}]` |
+| Object                | `Object`                             | `{'Brunei Darussalam': 739,'Jordan': 763}`                      |
+
+---
+
+## Options
+
+The following options are supported for configuring the donut chart:
+
+| Name           | Type                 | Default | Description                                                                                                                                                     |
+| -------------- | -------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `innerRadius`  | `string` \| `number` | `0`     | Defines the inner radius of the donut chart. If a string ending with `%`, it represents a percentage of the chart radius. If a number, it is treated as pixels. |
+| `outerRadius`  | `string` \| `number` | `100%`  | Defines the outer radius of the donut chart. If a string ending with `%`, it represents a percentage of the chart radius. If a number, it is treated as pixels. |
+| `valueUnit`    | `string`             | -       | Specifies the unit of the values displayed in the chart.                                                                                                        |
+| `centerLabels` | `CenterLabel[]`      | -       | Defines labels to be displayed in the center of the donut chart. Each label can include text, font settings, and color.                                         |
+| `dataKey`      | `string`             | -       | Specifies the key in the data object that represents the value to be visualized in the donut chart. If not specified, the first field name in the data is used. |
+
+---
+
+## Center Labels
+
+The `centerLabels` option allows you to display additional information in the hollow center of the donut chart. Each label can be customized with the following properties:
+
+| Property | Type     | Description                                                    |
+| -------- | -------- | -------------------------------------------------------------- |
+| `text`   | `string` | The text to display in the center of the chart.                |
+| `font`   | `Font`   | Font settings for the label, including size, color, and style. |
+
+### Font Properties
+
+The `Font` type allows you to customize the appearance of text in the center labels. Below are the available properties:
+
+| Property     | Type                 | Description                                                                           |
+| ------------ | -------------------- | ------------------------------------------------------------------------------------- |
+| `size`       | `number`             | The font size of the text.                                                            |
+| `family`     | `string`             | The font family to use for the text (e.g., `"Arial"`, `"Roboto"`).                    |
+| `style`      | `string`             | The font style (e.g., `"normal"`, `"italic"`, `"oblique"`).                           |
+| `weight`     | `FontWeight`         | The font weight (e.g., `"normal"`, `"bold"`, `"lighter"`, `"bolder"`).                |
+| `color`      | `string`             | The color of the text (e.g., `"#000000"`, `"red"`).                                   |
+| `lineHeight` | `string` \| `number` | The line height of the text. Can be a number or a string (e.g., `"1.5"` or `"150%"`). |
+
+---
+
+This updated documentation incorporates the `Font` type and provides a detailed explanation of its properties, enhancing the overall clarity and usability of the donut chart configuration.

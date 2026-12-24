@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Sync Charts Knowledge'
+  short_description: 'Maintain docs, derived knowledge, and PageIndex'
+  default_prompt: 'Use $sync-chart-knowledge to synchronize source documentation, maintain derived knowledge, regenerate PageIndex Markdown, and validate the shared checkpoint.'

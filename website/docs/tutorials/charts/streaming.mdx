@@ -1,0 +1,303 @@
+---
+sidebar_position: 113
+---
+
+# Streaming Chart
+
+Streaming chart is support show live data, set interval and intervalCallback or use 'pushData' function to append the new data to the chart
+
+```jsx live noInline
+let lastDateTime = '1950-09-01';
+
+const data = [
+  {
+    dateTime: '1950-09-01',
+    Florida: 1,
+    Nevada: 2,
+    Wyoming: 3,
+    Arkansas: 4,
+  },
+];
+const initialOptions = {
+  interval: 5,
+  intervalCallback: () => {
+    const pushData = {};
+    let date = new Date(lastDateTime);
+    date.setMonth(date.getMonth() + 1);
+    const updatedDate = date.toISOString().slice(0, 10);
+    pushData.dateTime = updatedDate;
+    pushData.Nevada = Math.floor(Math.random() * 10);
+    pushData.Wyoming = Math.floor(Math.random() * 10);
+    pushData.Arkansas = Math.floor(Math.random() * 10);
+    pushData.newState = Math.floor(Math.random() * 10);
+    lastDateTime = updatedDate;
+    return [pushData];
+  },
+  padding: {
+    right: 30,
+  },
+  categoryAxis: {
+    gridDisplay: false,
+    dataKey: 'dateTime',
+    type: 'time',
+    timeUnit: 'month',
+    labelFormat: 'MM/yyyy',
+    maxLabels: 12,
+    offset: true,
+  },
+  animation: 'category',
+  valueAxes: [
+    {
+      gridDisplay: true,
+      position: 'left',
+    },
+  ],
+  tooltip: {
+    disabled: true,
+    combineItems: true,
+  },
+  onCategoryActive: true,
+};
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const chartRef = useRef();
+
+    useEffect(() => {
+      if (chartRef.current) {
+        chartRef.current.options = initialOptions;
+        chartRef.current.data = data;
+      }
+    }, []);
+
+    return <md-chart key={key} type="streaming" ref={chartRef}></md-chart>;
+  });
+
+render(<Example />);
+```
+
+## Streaming Column Chart
+
+Streaming chart is support show live data, use 'pushData' function to append the new data to the chart
+
+```jsx live noInline
+let lastDateTime = '2023-09-01';
+
+const data = [
+  {
+    dateTime: '2023-09-01',
+    Florida: 1,
+    Nevada: 2,
+    Wyoming: 3,
+    Arkansas: 4,
+  },
+];
+const initialOptions = {
+  categoryAxis: {
+    gridDisplay: true,
+    dataKey: 'dateTime',
+    type: 'time',
+    timeUnit: 'month',
+    labelFormat: 'MM/yyyy',
+    maxLabels: 12,
+  },
+  valueAxes: [
+    {
+      gridDisplay: true,
+      position: 'left',
+    },
+  ],
+  seriesOptions: {
+    type: 'column',
+    styleMapping: {
+      Florida: {
+        order: 1,
+      },
+    },
+  },
+};
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const Buttons = () => (
+      <>
+        <Button
+          onClick={() => {
+            const myComponent = document.getElementById('column-steaming');
+            const pushData = {};
+            let date = new Date(lastDateTime);
+            date.setMonth(date.getMonth() + 1);
+            const updatedDate = date.toISOString().slice(0, 10);
+            pushData.dateTime = updatedDate;
+            pushData.Florida = Math.floor(Math.random() * 10);
+            pushData.Nevada = Math.floor(Math.random() * 10);
+            pushData.Wyoming = Math.floor(Math.random() * 10);
+            pushData.Arkansas = Math.floor(Math.random() * 10);
+            pushData.newState = Math.floor(Math.random() * 10);
+            lastDateTime = updatedDate;
+            myComponent.pushData([pushData]);
+          }}
+        >
+          Push new data
+        </Button>
+      </>
+    );
+
+    return (
+      <WithActions buttons={<Buttons />}>
+        <md-chart
+          id="column-steaming"
+          key={key}
+          type="streaming"
+          data={JSON.stringify(data)}
+          options={JSON.stringify(options)}
+        ></md-chart>
+      </WithActions>
+    );
+  });
+
+render(<Example />);
+```
+
+## Streaming Bar Chart
+
+Streaming chart is support show live data, use 'pushData' function to append the new data to the chart
+
+```jsx live noInline
+let lastDateTime = '2023-09-01';
+
+const data = [
+  {
+    dateTime: '2023-09-01',
+    Florida: 1,
+    Nevada: 2,
+    Wyoming: 3,
+    Arkansas: 4,
+  },
+];
+const initialOptions = {
+  categoryAxis: {
+    gridDisplay: true,
+    dataKey: 'dateTime',
+    type: 'time',
+    timeUnit: 'month',
+    labelFormat: 'MM/yyyy',
+    maxLabels: 12,
+    stacked: true,
+  },
+  valueAxes: [
+    {
+      gridDisplay: true,
+    },
+  ],
+  seriesOptions: {
+    type: 'bar',
+    styleMapping: {
+      Florida: {
+        order: 1,
+      },
+    },
+  },
+};
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const Buttons = () => (
+      <>
+        <Button
+          onClick={() => {
+            const myComponent = document.getElementById('bar-steaming');
+            const pushData = {};
+            let date = new Date(lastDateTime);
+            date.setMonth(date.getMonth() + 1);
+            const updatedDate = date.toISOString().slice(0, 10);
+            pushData.dateTime = updatedDate;
+            pushData.Florida = Math.floor(Math.random() * 10);
+            pushData.Nevada = Math.floor(Math.random() * 10);
+            pushData.Wyoming = Math.floor(Math.random() * 10);
+            pushData.Arkansas = Math.floor(Math.random() * 10);
+            pushData.newState = Math.floor(Math.random() * 10);
+            lastDateTime = updatedDate;
+            myComponent.pushData([pushData]);
+          }}
+        >
+          Push new data
+        </Button>
+      </>
+    );
+
+    return (
+      <WithActions buttons={<Buttons />}>
+        <md-chart
+          id="bar-steaming"
+          key={key}
+          type="streaming"
+          data={JSON.stringify(data)}
+          options={JSON.stringify(options)}
+        ></md-chart>
+      </WithActions>
+    );
+  });
+
+render(<Example />);
+```
+
+## Type
+
+type = 'line'
+
+## Data
+
+See [Data](./bar#data)
+
+## Options
+
+Streaming chart inherits all options from both Bar and Line charts. Additionally, it supports the following streaming-specific options:
+
+| Name             | Type                                        | Description                                                                          |
+| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| interval         | `number`                                    | Update interval for streaming data in seconds                                        |
+| intervalCallback | `function`                                  | Callback function to provide new data for streaming updates                          |
+| seriesOptions    | [SeriesOptions](#seriesoptions)             | Series related configuration, including styleMapping                                 |
+| categoryAxis     | [CategoryAxisOptions](#categoryaxisoptions) | Used to create a category-based axis for the chart                                   |
+| valueAxes        | [ValueAxisOptions](#valueaxisoptions)[]     | Array of value axis configurations                                                   |
+| tooltip          | [TooltipOptions](#tooltipoptions)           | Tooltip configuration                                                                |
+| legend           | [LegendOptions](#legendoptions)             | Legend configuration                                                                 |
+| animation        | `animation`                                 | Set the animation for the chart                                                      |
+| onSegmentClick   | `function`                                  | Returns the currently selected all selected labels and all selected legends          |
+| onCategoryActive | `function` or `boolean`                     | Returns the currently active series of XY chart and set highlight bar for line chart |
+| scrollDirection  | `'x'` \| `'y'` \| `'xy'`                    | The direction of the scroll                                                          |
+
+### Streaming-Specific Options
+
+| Name             | Type       | Default | Description                                                                         |
+| ---------------- | ---------- | ------- | ----------------------------------------------------------------------------------- |
+| interval         | `number`   |         | Update interval in milliseconds. When set, chart will auto-refresh at this interval |
+| intervalCallback | `function` |         | Callback function called at each interval to fetch fresh data. Returns XYData       |
+
+#### Example Usage
+
+```typescript
+const streamingOptions = {
+  interval: 5000,
+  intervalCallback: () => {
+    return [
+      {
+        timestamp: new Date().toISOString(),
+        value: Math.random() * 100,
+      },
+    ];
+  },
+  categoryAxis: {
+    dataKey: 'timestamp',
+    type: 'time',
+    timeUnit: 'second',
+    maxLabels: 20,
+  },
+};
+```
+
+For other options like `categoryAxis`, `valueAxes`, `tooltip`, etc., please refer to [Bar Chart Options](./bar#options) and [Line Chart Options](./line#options).
+
+### Push Data function
+
+| Name     | parameters type                      | Description                                             | Example                                           |
+| -------- | ------------------------------------ | ------------------------------------------------------- | ------------------------------------------------- |
+| pushData | `Record<string, string \| number>[]` | Push the new Data for show live data in streaming chart | `[{ dateTime: '2022-12-01','New Mexico': 8757,}]` |

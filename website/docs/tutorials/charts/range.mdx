@@ -1,0 +1,241 @@
+---
+sidebar_position: 109
+---
+
+# Range Chart
+
+Range chart support a fill area on the dataset object which can be used to create space between two datasets.
+
+```jsx live noInline
+const data = sampleData.area;
+const initialOptions = {
+  seriesOptions: {
+    tension: 0.3,
+  },
+  valueAxes: [
+    {
+      position: 'left',
+      title: 'Left Title',
+    },
+  ],
+  crosshairMode: 'xy',
+};
+const Example = () =>
+  getExample(initialOptions, data, ({ key, data, options, setOptions }) => {
+    const Buttons = () => (
+      <>
+        <Button onClick={() => setOptions(initialOptions)}>Default</Button>
+        <Button
+          onClick={() =>
+            setOptions(
+              {
+                seriesOptions: {
+                  styleMapping: {
+                    Filled: { valueAxisIndex: 1 },
+                  },
+                },
+                valueAxes: [
+                  {
+                    position: 'left',
+                    title: 'Left Title',
+                  },
+                  {
+                    gridDisplay: false,
+                    position: 'right',
+                    title: 'Right Title',
+                  },
+                ],
+              },
+              false,
+            )
+          }
+        >
+          Multi Axis
+        </Button>
+        <Button
+          onClick={() =>
+            setOptions({
+              seriesOptions: {
+                tension: 0,
+              },
+            })
+          }
+        >
+          No Tension
+        </Button>
+        <Button onClick={() => setOptions({ categoryAxis: { stacked: true }, valueAxes: [{ stacked: true }] })}>
+          Stacked
+        </Button>
+        {buttonsRelatedToColor(setOptions)}
+      </>
+    );
+
+    return (
+      <WithActions buttons={<Buttons />}>
+        <md-chart key={key} type="range" data={JSON.stringify(data)} options={JSON.stringify(options)}></md-chart>
+      </WithActions>
+    );
+  });
+
+render(<Example />);
+```
+
+## Type
+
+type = 'range'
+
+## Data
+
+The data supports the following multiple data formats:
+
+| Mode                  | Type                                 | Example                                                             |
+| --------------------- | ------------------------------------ | ------------------------------------------------------------------- |
+| Two-dimensional array | unknown[][]                          | [['Year','Things'],['2004',1000],...]                               |
+| Array                 | `Record<string, string \| number>[]` | `[{"Year":"2004","Things":1000},{"Year":"2005","Things":1170},...]` |
+
+## Options
+
+| Name             | Type                                        | Description                                                                          |
+| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| seriesOptions    | [SeriesOptions](#seriesoptions)             | Series related configuration, including styleMapping                                 |
+| categoryAxis     | [CategoryAxisOptions](#categoryaxisoptions) | Used to create a category-based axis for the chart                                   |
+| valueAxes        | [ValueAxisOptions](#valueaxisoptions)[]     | Array of value axis configurations                                                   |
+| crosshairMode    | `'x'` \| `'y'` \| `'xy'`                    | The crosshair mode for the chart                                                     |
+| animation        | `animation`                                 | Set the animation for the chart                                                      |
+| onSegmentClick   | `function`                                  | Returns the currently selected all selected labels and all selected legends          |
+| onCategoryActive | `function` or `boolean`                     | Returns the currently active series of XY chart and set highlight bar for line chart |
+| scrollDirection  | `'x'` \| `'y'` \| `'xy'`                    | The direction of the scroll                                                          |
+
+### AxisOptions
+
+These are only the common options supported by all axes. Please see specific axis documentation for all the available options for that axis.
+
+| Name          | Type                        | Default | Description                                                                                                                                       |
+| ------------- | --------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| title         | `string`                    |         | Title of value axis                                                                                                                               |
+| type          | `category` \| `time`        |         | Type of scale being employed. Custom scales can be created and registered with a string key. This allows changing the type of an axis for a chart |
+| position      | `Position`                  |         | The location of the axis on the chart. Setting the position can determine whether the chart is a horizontal chart or a vertical chart             |
+| stacked       | `boolean`                   | `false` | Should the data be stacked                                                                                                                        |
+| display       | `boolean`                   | `true`  | Controls the axis global visibility (visible when true, hidden when false)                                                                        |
+| line          | [LineOptions](#lineoptions) |         | Configuration options for rendering line of axis                                                                                                  |
+| gridDisplay   | `boolean`                   | `true`  | Controls the grid of axis global visibility (visible when true, hidden when false)                                                                |
+| maxTicksLimit | `number`                    |         | Maximum number of ticks and gridlines to show                                                                                                     |
+| rotation      | `boolean`                   | `true`  | Rotation for tick labels when rotating to condense labels                                                                                         |
+| autoSkip      | `boolean`                   | `true`  | If true, automatically calculates how many labels can be shown and hides labels accordingly                                                       |
+| tickWidth     | `number`                    |         | Tick width on the horizontal or vertical axis                                                                                                     |
+| ticksStepSize | `number`                    |         | User defined fixed step size for the axis                                                                                                         |
+| labelFont     | [Font](#font)               |         | Label font of tick                                                                                                                                |
+| callback      | `function`                  |         | Returns the string representation of the tick values that should be displayed on the chart                                                        |
+
+### LineOptions
+
+Options for configuring the line style of axis.
+
+| Name  | Type     | Default | Description                          |
+| ----- | -------- | ------- | ------------------------------------ |
+| color | `string` |         | The color of the axis line           |
+| width | `number` | 1       | The width of the axis line in pixels |
+
+### SeriesOptions
+
+The options for the series.
+
+| Name         | Type                          | Default | Description                                                                      |
+| ------------ | ----------------------------- | ------- | -------------------------------------------------------------------------------- |
+| type         | `SeriesType` \| `string`      |         | The chart type of the series, if not set, it will be the same as the global type |
+| tension      | `number`                      | `0`     | Bezier curve tension (0 means no bezier curve)                                   |
+| lineWidth    | `number`                      | `1`     | The line width (in pixels)                                                       |
+| styleMapping | [styleMapping](#stylemapping) |         | The style mapping is an object where keys are string identifiers                 |
+
+#### Example
+
+```javascript
+const seriesOptions = {
+  type: 'range',
+  tension: 0.3,
+  styleMapping: {
+    Filled: {
+      valueAxisIndex: 1, // Use second value axis
+      tension: 0.2,
+    },
+    Series2: {
+      valueAxisIndex: 0, // Use first value axis
+      tension: 0.4,
+    },
+  },
+};
+```
+
+#### styleMapping
+
+The style mapping is an object where keys are string identifiers (series names) and values are SeriesStyleOptions.
+
+| Name           | Type                     | Default | Description                                                                                                          |
+| -------------- | ------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| key            | `string`                 |         | Series name (used as the key in the styleMapping object)                                                             |
+| type           | `SeriesType` \| `string` |         | The chart type of the series, if not set, it will be the same as the global type                                     |
+| valueAxisIndex | `number`                 |         | The index of the value axis (important for multi-axis range charts)                                                  |
+| tension        | `number`                 | `0`     | Bezier curve tension (0 means no bezier curve)                                                                       |
+| order          | `number`                 |         | The drawing order of dataset. Also affects order for stacking, tooltip and legend                                    |
+| markerStyle    | `MarkerStyle`            |         | Style of the point                                                                                                   |
+| fillGaps       | `boolean`                |         | If true, lines will be drawn between points with no or null data. If false, points with NaN data will create a break |
+| lineWidth      | `number`                 | `1`     | The line width (in pixels)                                                                                           |
+
+### CategoryAxisOptions
+
+CategoryAxisOptions extends [AxisOptions](#axisoptions)
+
+| Name            | Type                           | Default | Description                                                                                                                                                 |
+| --------------- | ------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| enableColor     | `boolean`                      | `false` | Set to true, the colors of each category of the series are recycled. Set to false, all categories of each series are one color                              |
+| dataKey         | `string`                       |         | Specifies the category field on the category axis. If not specified, the first field name of the first piece of data in data will be automatically obtained |
+| timeUnit        | `TimeUnit`                     |         | Specifies the time unit on the category axis                                                                                                                |
+| timezone        | `string`                       |         | Specifies the timezone on the category axis                                                                                                                 |
+| labelFormat     | `string`                       |         | Specifies the date format of labels on the category axis. See chartjs-adapter-moment                                                                        |
+| labelWidth      | `number`                       |         | The label width (in pixels)                                                                                                                                 |
+| tooltipFormat   | `string`                       |         | Specifies the format of the tooltip displayed for data points on the category axis                                                                          |
+| maxLabels       | `number`                       |         | The maximum number of ticks displayed                                                                                                                       |
+| labelSelectable | `boolean`                      |         | If true, label supports multiple selections                                                                                                                 |
+| labelTooltip    | [TooltipBaseOptions](#tooltip) |         | Tooltip of labels on the category axis                                                                                                                      |
+| offset          | `boolean`                      |         | If true, label supports ensures that tick marks are centered between grid lines rather than aligned with them                                               |
+| onLabelClick    | `function`                     |         | Returns the currently selected label and all selected labels                                                                                                |
+
+### ValueAxisOptions
+
+ValueAxisOptions extends [AxisOptions](#axisoptions)
+
+| Name         | Type                  | Default | Description                                                                 |
+| ------------ | --------------------- | ------- | --------------------------------------------------------------------------- |
+| min          | `number`              |         | User defined minimum value for the scale, overrides minimum value from data |
+| max          | `number`              |         | User defined maximum value for the scale, overrides maximum value from data |
+| suggestedMin | `number`              |         | Adjustment used when calculating the minimum data value                     |
+| suggestedMax | `number`              |         | Adjustment used when calculating the maximum data value                     |
+| unit         | `string`              |         | Unit of ValueAxis                                                           |
+| position     | `'left'` \| `'right'` |         | Position of the value axis (important for multi-axis range charts)          |
+
+#### Multi-Axis Example
+
+```javascript
+const valueAxes = [
+  {
+    position: 'left',
+    title: 'Left Title',
+    gridDisplay: true,
+  },
+  {
+    position: 'right',
+    title: 'Right Title',
+    gridDisplay: false,
+  },
+];
+```
+
+### Font
+
+| Name   | Type     | Default | Description                                                                                                                                                       |
+| ------ | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| size   | `number` |         | Default font size (in px) for text. Supports single or multiple values. Example: `size:14` or `size:[12,14]`                                                      |
+| weight | `number` |         | Default font weight. Supports single or multiple values. Example: `weight:500` or `weight:[200,500]`                                                              |
+| style  | `string` |         | Default font style. Supports single or multiple values. Example: `style:'italic' `or `style:['normal','italic']`                                                  |
+| family | `string` |         | Default font family for all text, follows CSS font-family options. Supports single or multiple values. Example: `family:'Arial'` or `family:['serif', 'cursive']` |
+| color  | `string` |         | Default font color. Supports single or multiple values. Example: `color:'red'` or `color:[blue','purple']`                                                        |

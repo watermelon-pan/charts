@@ -1,0 +1,27 @@
+---
+sidebar_position: 1003
+---
+
+# RTL
+
+RTL (Right To Left) is a locale property that indicates the right-to-left writing direction of a language.
+
+For example, Hebrew (he) specifies right-to-left writing, while Arabic (ar) is another common language written from right to left.
+
+The opposite of RTL is LTR (Left To Right), which is used for other languages ​​including English (en, en-US, en-GB, etc.), Spanish (es), and French (fr).
+
+```jsx live noInline
+const data = sampleData.pie;
+
+const options = {
+  rtl: true,
+};
+
+render(<md-chart type="donut" data={JSON.stringify(data)} options={JSON.stringify(options)}></md-chart>);
+```
+
+## Options
+
+| Mode | Type    | Example                                            |
+| ---- | ------- | -------------------------------------------------- |
+| rtl  | boolean | `true` for rendering the chart from right to left. |

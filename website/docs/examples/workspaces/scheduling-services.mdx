@@ -1,0 +1,44 @@
+---
+sidebar_position: 1
+---
+
+# Scheduling Services
+
+```example donut
+///data
+{
+  'No Hybrid Calendar': 11444,
+  'Calendar (Microsoft Exchange/Office 365)': 2942,
+  'Hot Desking': 5151,
+  'Calendar (Google)': 0
+}
+
+///options
+{
+  legend: {
+    display: false,
+  },
+  tooltip: {
+    customHtml: (tooltip) => {
+      return `<div>` +
+        tooltip.items.map(item => {
+          const percentage = item.percent.toFixed(2);
+          return `<div style="border-bottom: 1px solid #dedede; padding: 0.3rem; display: flex; justify-content: space-between;">
+                    <span style="text-align: left; flex: 1; white-space: nowrap;padding-right:1.5rem;">${item.label}:</span>
+                    <span style="text-align: right; flex: 1; white-space: nowrap;">${item.value} (${percentage}%)</span>
+                  </div>`;
+        }).join('') +
+        `</div>`;
+    },
+  },
+  colors: ['#ededed','#c7eeff','#279be8','#5ebff7'],
+  innerRadius: '75%',
+  centerLabels: [
+    {text: '14,386', font: {size: '26', weight: '500'}},
+    {text: 'workspaces', font: {size: '20' } }
+  ],
+}
+
+///style
+height: 200px; width: 300px;
+```

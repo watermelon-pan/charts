@@ -1,0 +1,188 @@
+---
+sidebar_position: 4
+keywords:
+  - chart data
+  - table data
+  - JSON data
+  - 数据格式
+---
+
+# Data Formats
+
+`<md-chart>` accepts JavaScript objects through properties and JSON strings through HTML attributes. The selected
+chart type determines the required data shape.
+
+## Property or attribute
+
+Prefer a JavaScript property when a framework can pass objects directly:
+
+```javascript
+const chartElement = document.querySelector('md-chart');
+
+chartElement.type = 'line';
+chartElement.data = [
+  { month: 'Jan', revenue: 120 },
+  { month: 'Feb', revenue: 180 },
+];
+chartElement.options = {
+  categoryAxis: {
+    dataKey: 'month',
+  },
+};
+```
+
+Use valid JSON when values must be provided as HTML attributes:
+
+```html
+<md-chart type="pie" data='{"Critical":4,"Warning":8,"Healthy":32}' options='{"legend":{"display":true}}'></md-chart>
+```
+
+Functions are not valid JSON. Options containing callbacks such as `onReady`, `onRender`, `onSegmentClick`,
+`formatValue`, or `customHtml` must be assigned as JavaScript objects.
+
+## XY table data
+
+Line, area, bar, column, range, sparkline, and streaming charts accept a two-dimensional table. The first row contains
+column names; every following row is a category with one or more series values.
+
+```javascript
+const chartData = [
+  ['Month', 'Revenue', 'Cost'],
+  ['Jan', 120, 80],
+  ['Feb', 180, 110],
+  ['Mar', 160, 105],
+];
+```
+
+The first column is normally the category. Remaining columns become datasets.
+
+## XY row-oriented JSON
+
+The same XY chart family accepts an array of records:
+
+```javascript
+const chartData = [
+  { month: 'Jan', revenue: 120, cost: 80 },
+  { month: 'Feb', revenue: 180, cost: 110 },
+  { month: 'Mar', revenue: 160, cost: 105 },
+];
+
+const chartOptions = {
+  categoryAxis: {
+    dataKey: 'month',
+  },
+};
+```
+
+Set `categoryAxis.dataKey` when the category field should be explicit, especially for time axes or records whose key
+order should not determine behavior.
+
+## Pie and donut data
+
+Pie and donut charts accept table data, row-oriented JSON, or a simple record:
+
+```javascript
+const chartData = {
+  Critical: 4,
+  Warning: 8,
+  Healthy: 32,
+};
+```
+
+Use the simple record when each key is a segment label and each value is its magnitude.
+
+## Progress data
+
+Progress accepts a record of label-to-value pairs:
+
+```javascript
+const chartData = {
+  Design: 80,
+  Development: 55,
+  Testing: 30,
+};
+```
+
+Use an item array when each value needs an explicit maximum:
+
+```javascript
+const chartData = [
+  { label: 'Storage', value: 65, max: 100 },
+  { label: 'Requests', value: 750, max: 1000 },
+];
+```
+
+Each progress item requires `label` and `value`; `max` is optional.
+
+## Gauge data
+
+Gauge uses named scales and one current value:
+
+```javascript
+const chartData = {
+  scales: {
+    Low: 30,
+    Normal: 80,
+    High: 10,
+  },
+  value: 65,
+};
+```
+
+Gauge is currently documented as work in progress. Validate it for the intended production scenario.
+
+## Map data
+
+Map data contains `points` and optional `routes`. Geographic rendering also requires `options.geoData`.
+
+```javascript
+const chartData = {
+  points: [
+    {
+      name: 'San Jose',
+      value: 42,
+      coordinate: [-121.8863, 37.3382],
+      shape: 'circle',
+    },
+  ],
+};
+
+const chartOptions = {
+  geoData: worldGeoJson.features,
+};
+```
+
+Point coordinates use `[longitude, latitude]`. See the [Map tutorial](/docs/tutorials/charts/map) for shapes, routes,
+projection, and label filtering.
+
+## Data support matrix
+
+| Chart family                                         | Table | JSON records | Simple record | Specialized object |
+| ---------------------------------------------------- | ----: | -----------: | ------------: | -----------------: |
+| Line, area, bar, column, range, sparkline, streaming |   Yes |          Yes |            No |                 No |
+| Pie and donut                                        |   Yes |          Yes |           Yes |                 No |
+| Progress                                             |    No |           No |           Yes |         Item array |
+| Gauge                                                |    No |           No |            No |   Scales and value |
+| Map                                                  |    No |           No |            No |  Points and routes |
+
+## Updating data
+
+Replace object and array references when changing data so Lit can detect the update:
+
+```javascript
+chartElement.data = [...nextChartData];
+```
+
+If nested data or options were mutated in place, use `updateProperty()` with a new value:
+
+```javascript
+chartElement.updateProperty('options', {
+  ...chartElement.options,
+  colors: ['#0A60FF', '#6C47FF'],
+});
+```
+
+`forceUpdate()` destroys and recreates the chart and should be reserved for changes that require a complete rebuild.
+For streaming charts, append new rows with `pushData()` instead of recreating the entire dataset.
+
+For remote data, see [Data from URL](/docs/tutorials/advanced/data-from-url).

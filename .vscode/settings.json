@@ -1,0 +1,12 @@
+{
+  "liveServer.settings.root": "/website/build",
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "javascript.preferences.importModuleSpecifier": "relative",
+  "eslint.useFlatConfig": true,
+  "eslint.validate": ["typescript"],
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "eslint.run": "onType",
+  "js/ts.tsdk.path": "node_modules/typescript/lib"
+}
